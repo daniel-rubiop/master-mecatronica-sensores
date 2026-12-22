@@ -48,6 +48,10 @@ button.b:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline
 #btnPlay:not(.on){background:var(--blue)}
 button.b.def{background:var(--nok-bg);border-color:var(--nok-line);color:var(--nok)}
 button.b.def.on{background:var(--nok);border-color:var(--nok);color:#fff}
+button.b.big{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;min-height:42px}
+.hint{font-size:12px;color:var(--grey)}
+details summary{cursor:pointer}
+details[open] summary{margin-bottom:9px}
 .layers{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .layers label{display:flex;gap:8px;align-items:center;cursor:pointer}
 .sw{width:11px;height:11px;display:inline-block;flex:none}
@@ -82,7 +86,7 @@ button.b.def.on{background:var(--nok);border-color:var(--nok);color:#fff}
 .foot{margin:0;font-size:12px;color:var(--grey)}
 :fullscreen{background:var(--card)}
 :fullscreen #viewer3d{height:calc(100vh - 60px)}
-@media (max-width:760px){ .side{max-width:none} .main{order:-1} .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} #viewer3d{height:60vh} }
+@media (max-width:760px){ .side{max-width:none;flex-basis:100%} .main{order:-1;flex-basis:100%} .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} #viewer3d{height:62vh;min-height:380px} .shell{padding-top:10px;gap:12px} .facts{display:none} #phaseBar{flex-wrap:nowrap;overflow-x:auto;flex-basis:100%} #phaseBar button.b{flex:none} button.b{min-height:40px} }
 @media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
 </style>
 </head>
@@ -97,36 +101,40 @@ button.b.def.on{background:var(--nok);border-color:var(--nok);color:#fff}
       <span><b>110 × 65 × 25</b> mm estuche</span>
       <span><b>106 × 63 × 24</b> mm lata</span>
       <span><b>150</b> est/min</span>
-      <span><b>8</b> sensores</span>
+      <span><b>2</b> salidas de rechazo</span>
     </div>
   </div>
 </header>
 <div class="shell">
   <aside class="side" aria-label="Controles de la simulación">
     <section>
-      <span class="sec">Simulación</span>
-      <div class="row"><button class="b on" id="btnPlay">⏸ Pausa</button><span id="spdTxt" class="rt">0,30 m/s</span></div>
-      <label class="sl" for="spd"><span>Velocidad de cinta</span><input type="range" id="spd" min="0.05" max="1" step="0.05" value="0.3"></label>
-      <label class="sl" for="tsc"><span>Cámara lenta <b id="tscTxt" class="rt">×0,35</b></span><input type="range" id="tsc" min="0.05" max="1" step="0.05" value="0.35"></label>
+      <button class="b big" id="btnTour">▶ Recorrido guiado</button>
+      <span class="hint">Nueve pasos con la explicación de cada sensor.</span>
     </section>
     <section>
-      <span class="sec">Provocar defecto</span>
+      <span class="sec">Provocar un defecto</span>
       <div class="defs">
         <button class="b def" data-def="sin_lata">Sin lata</button>
         <button class="b def" data-def="lata_corta">Lata corta</button>
         <button class="b def" data-def="sin_tapa">Sin tapa</button>
-        <button class="b def" data-def="solapa">Solapa</button>
+        <button class="b def" data-def="abombada">Lata abombada</button>
+        <button class="b def" data-def="solapa">Solapa levantada</button>
         <button class="b def" data-def="cliente">Cliente erróneo</button>
-        <label class="chk"><input type="checkbox" id="rnd"> Aleatorio (15 %)</label>
+        <button class="b def" data-def="volcado">Estuche volcado</button>
       </div>
+      <span class="hint">La cámara sigue el estuche hasta que se aparta.</span>
+      <label class="chk"><input type="checkbox" id="rnd"> Defectos al azar (15 %)</label>
     </section>
     <section>
-      <span class="sec">Orden activa</span>
-      <div class="seg"><button class="b on" data-order="CLI_A">Cliente A</button><button class="b" data-order="CLI_B">Cliente B</button></div>
+      <span class="sec">Producción</span>
+      <div class="seg" role="group" aria-label="Orden activa"><button class="b on" data-order="CLI_A">Cliente A</button><button class="b" data-order="CLI_B">Cliente B</button></div>
+      <div class="seg" role="group" aria-label="Número de formatos"><button class="b on" data-mode="2">2 clientes</button><button class="b" data-mode="50">50 formatos</button></div>
+      <div class="row"><button class="b on" id="btnPlay">⏸ Pausa</button><span id="spdTxt" class="rt">0,30 m/s</span></div>
+      <label class="sl" for="spd"><span>Velocidad de la cinta</span><input type="range" id="spd" min="0.1" max="0.5" step="0.05" value="0.3"></label>
+      <label class="sl" for="tsc"><span>Cámara lenta <b id="tscTxt" class="rt">×0,35</b></span><input type="range" id="tsc" min="0.05" max="1" step="0.05" value="0.35"></label>
     </section>
     <section>
-      <span class="sec">Capas</span>
-      <div class="layers" id="layers"></div>
+      <details><summary class="sec">Mostrar u ocultar</summary><div class="layers" id="layers"></div></details>
     </section>
   </aside>
   <main class="main">
@@ -134,8 +142,8 @@ button.b.def.on{background:var(--nok);border-color:var(--nok);color:#fff}
       <div class="vbar">
         <div id="phaseBar" aria-label="Fases"></div>
         <div class="vtools">
+          <button class="b" id="btnHome">Ver todo</button>
           <button class="b" id="btnXray">Rayos X</button>
-          <button class="b" id="btnExplode">Explosionada</button>
           <button class="b" id="btnLabels">Etiquetas</button>
           <button class="b" id="btnFull" aria-label="Pantalla completa">⤢</button>
         </div>
@@ -147,7 +155,7 @@ button.b.def.on{background:var(--nok);border-color:var(--nok);color:#fff}
       <div class="card pad"><span class="sec">Fase actual</span><div id="phaseText">Vista general de la estación.</div></div>
       <div class="card pad"><span class="sec">Registro</span><ul id="log"></ul></div>
     </div>
-    <p class="foot">Arrastra para girar, rueda o pellizco para acercar, botón derecho o dos dedos para desplazar. Medidas reales de la muestra; lata de aluminio. Three.js r128 (MIT).</p>
+    <p class="foot">Arrastra para girar, rueda o pellizco para acercar, dos dedos o botón derecho para mover. Toca un sensor para ver qué hace. Teclado: espacio pausa y flechas cambian de vista. Modelo a escala en mm; el bastidor, los contenedores y el armario son orientativos. Three.js r128 (MIT).</p>
   </main>
 </div>
 
@@ -1407,641 +1415,573 @@ button.b.def.on{background:var(--nok);border-color:var(--nok);color:#fff}
 </script>
 <script>
 /* =====================================================================
-   Estuches y latas de conserva
-   Modelo 3D interactivo de la estación de inspección (Three.js r128)
+   Estación de inspección de estuches: modelo 3D interactivo (Three.js r128)
    Unidades: mm. Coordenadas del documento: X = avance, Y = transversal,
    Z = vertical (Z = 0 en la superficie de la banda).
    Conversión a Three.js: (X, Y, Z) -> (x = X, y = Z, z = Y)
    ===================================================================== */
 (function () {
   'use strict';
-  var host = document.getElementById('viewer3d');
-  var noThree = document.getElementById('noThree');
+  var $ = function (id) { return document.getElementById(id); };
+  var host = $('viewer3d'), noThree = $('noThree');
   if (!host) return;
-  if (!window.THREE || !THREE.OrbitControls || !THREE.CSS2DRenderer) {
-    if (noThree) noThree.textContent = 'No se pudo cargar Three.js desde la CDN (¿sin conexión a internet?). El resto del documento funciona igualmente.';
-    return;
-  }
-  if (noThree) noThree.remove();
+  if (!window.THREE || !THREE.OrbitControls || !THREE.CSS2DRenderer) { if (noThree) noThree.textContent = 'No se pudo cargar el motor 3D en este navegador.'; return; }
 
-  /* ---------- colores por requisito (iguales que en el CSS) ---------- */
-  // Paleta de la memoria: azul marino 1F3864, azul 2E75B6, gris 595959 + tonos sobrios por requisito
   var COL = { trig: 0x6b7a8c, r1: 0x2e75b6, r7: 0x5b4b8a, r2: 0xd97706, r3: 0x1b8a8a, r5: 0x1f3864, r8: 0xa23b72, rej: 0xa82b2b, cinta: 0x3a4756, guias: 0xb8a04a, cotas: 0x595959, explode: 0x1f3864 };
   var hex = function (c) { return '#' + ('000000' + c.toString(16)).slice(-6); };
   var V = function (X, Y, Z) { return new THREE.Vector3(X, Z, Y); };
 
+  /* ---------- estilos de los elementos superpuestos (se inyectan para que el visor sea autónomo) ---------- */
+  var css = document.createElement('style');
+  css.textContent = [
+    '#viewer3d{position:relative;overflow:hidden}',
+    '#viewer3d canvas{display:block;touch-action:none;outline:0}',
+    '.lbl{font:600 11px/1.25 Arial,Helvetica,sans-serif;background:rgba(255,255,255,.95);border:1px solid #C9D3E0;border-left:4px solid var(--c,#334155);padding:3px 7px;border-radius:3px;color:#1A1A1A;white-space:nowrap;pointer-events:none}',
+    '.lbl.dim{background:rgba(255,255,255,.85);border-left-width:1px;color:#595959;font-weight:400;font-size:10px;padding:1px 4px}',
+    '.v3-strip{position:absolute;z-index:500;left:10px;right:10px;top:10px;display:flex;gap:4px;pointer-events:none;flex-wrap:wrap}',
+    '.v3-chip{font:600 11px/1 Arial,sans-serif;padding:6px 8px;border-radius:3px;background:rgba(255,255,255,.92);border:1px solid #C9D3E0;color:#595959;white-space:nowrap}',
+    '.v3-chip.ok{background:#1E7B45;border-color:#1E7B45;color:#fff}.v3-chip.nok{background:#A82B2B;border-color:#A82B2B;color:#fff}',
+    '.v3-cap{position:absolute;z-index:501;left:50%;bottom:14px;transform:translateX(-50%);width:min(620px,calc(100% - 24px));background:rgba(31,56,100,.95);color:#fff;border-radius:6px;padding:11px 14px;font:14px/1.45 Arial,sans-serif;display:none;gap:10px;align-items:center;justify-content:space-between}',
+    '.v3-cap.nok{background:rgba(150,34,34,.96)}.v3-cap.on{display:flex}',
+    '.v3-cap button,.v3-wel button{font:600 13px Arial,sans-serif;border-radius:4px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;padding:8px 12px;cursor:pointer;min-height:36px;white-space:nowrap}',
+    '.v3-wel{position:absolute;z-index:502;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(238,242,247,.55);padding:12px}',
+    '.v3-wel>div{background:#fff;border:1px solid #C9D3E0;border-top:4px solid #2E75B6;border-radius:6px;padding:18px 20px;max-width:430px;font:14px/1.5 Arial,sans-serif;color:#1A1A1A;box-shadow:0 12px 32px rgba(31,56,100,.22)}',
+    '.v3-wel h2{margin:0 0 6px;font-size:18px;color:#1F3864}.v3-wel p{margin:0 0 12px}',
+    '.v3-wel .r{display:flex;gap:8px;flex-wrap:wrap}.v3-wel button{border-color:#1F3864;color:#1F3864}.v3-wel button.p{background:#1F3864;color:#fff}',
+    '.v3-cap button:focus-visible,.v3-wel button:focus-visible{outline:2px solid #2E75B6;outline-offset:2px}',
+    '@media(max-width:760px){.v3-chip{font-size:10px;padding:4px 5px}.lbl{font-size:10px}.v3-cap{font-size:13px;line-height:1.35;bottom:8px;padding:9px 11px;flex-wrap:wrap;justify-content:flex-end;gap:7px}.v3-cap span:first-child{flex:1 1 100%}}'
+  ].join('\n');
+  document.head.appendChild(css);
+
   /* ---------- escena ---------- */
-  var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xffffff);
-  var camera = new THREE.PerspectiveCamera(32, 1, 1, 20000);
-  var renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { if (noThree) noThree.textContent = 'Este navegador no tiene WebGL activado y no puede mostrar el modelo 3D.'; return; }
+  if (noThree) noThree.remove();
+  var small = window.matchMedia && window.matchMedia('(max-width:760px)').matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.72;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.appendChild(renderer.domElement);
   var labelR = new THREE.CSS2DRenderer();
-  labelR.domElement.style.position = 'absolute';
-  labelR.domElement.style.top = '0';
-  labelR.domElement.style.left = '0';
-  labelR.domElement.style.pointerEvents = 'none';
+  labelR.domElement.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none';
   host.appendChild(labelR.domElement);
 
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xd3dce6);
+  scene.fog = new THREE.Fog(0xd3dce6, 2400, 5600);
+  var camera = new THREE.PerspectiveCamera(32, 1, 5, 12000);
   var controls = new THREE.OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  camera.position.copy(V(-320, 900, 560));
-  controls.target.copy(V(340, 0, -90));
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.minDistance = 90; controls.maxDistance = 3200;
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.8));
-  var sun = new THREE.DirectionalLight(0xffffff, 0.7);
-  sun.position.copy(V(250, 500, 900));
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  var sc = sun.shadow.camera; sc.left = -900; sc.right = 900; sc.top = 900; sc.bottom = -900; sc.near = 10; sc.far = 3000;
-  sun.target.position.copy(V(400, 0, 0));
-  scene.add(sun, sun.target);
-  var fill = new THREE.DirectionalLight(0xffffff, 0.25); fill.position.copy(V(-400, -600, 300)); scene.add(fill);
+  // reflejos: sala con paneles de luz
+  (function () {
+    var s = new THREE.Scene();
+    s.add(new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20), new THREE.MeshBasicMaterial({ color: 0x76818d, side: THREE.BackSide })));
+    [[-5, 5.8, 0], [0, 5.8, 0], [5, 5.8, 0]].forEach(function (p) { var m = new THREE.MeshBasicMaterial(); m.color.setScalar(7); var b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 14), m); b.position.set(p[0], p[1], p[2]); s.add(b); });
+    var w = new THREE.MeshBasicMaterial(); w.color.setScalar(2.2); var b2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 6, 10), w); b2.position.set(9.8, 1, 0); s.add(b2);
+    var f = new THREE.Mesh(new THREE.BoxGeometry(20, 0.1, 20), new THREE.MeshBasicMaterial({ color: 0x59626d })); f.position.y = -5.9; s.add(f);
+    var pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(s, 0.03).texture; pm.dispose();
+  })();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6f7a86, 0.15));
+  var sun = new THREE.DirectionalLight(0xfffaf2, 0.95);
+  sun.position.copy(V(150, 700, 1300)); sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6; sun.shadow.radius = 3;
+  var sc = sun.shadow.camera; sc.left = -900; sc.right = 900; sc.top = 700; sc.bottom = -900; sc.near = 200; sc.far = 3200;
+  sun.target.position.copy(V(380, 0, -80)); scene.add(sun, sun.target);
 
-  var floor = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({ color: 0xf4f7fa, roughness: 1 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -760; floor.receiveShadow = true; scene.add(floor);
-  var grid = new THREE.GridHelper(6000, 120, 0xd5dee9, 0xe6ecf3); grid.position.y = -759; scene.add(grid);
+  /* ---------- texturas auxiliares ---------- */
+  function cv(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function tex(c, rx, ry) { var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); } return t; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function noise(w, h, base, n, a) { var c = cv(w, h), x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, w, h); for (var i = 0; i < n; i++) { var g = Math.random() < 0.5 ? 0 : 255; x.fillStyle = 'rgba(' + g + ',' + g + ',' + g + ',' + (Math.random() * a) + ')'; var r = rnd(0.5, 2.5); x.fillRect(rnd(0, w), rnd(0, h), r, r); } return c; }
 
-  /* ---------- utilidades ---------- */
-  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.1 }, o || {})); }
-  function metal(c) { return mat(c || 0xc9ced6, { metalness: 0.35, roughness: 0.35 }); }
-  function glow(c, op) { return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op == null ? 0.25 : op, depthWrite: false }); }
-  function mesh(geo, m) { var o = new THREE.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; return o; }
-  // caja con medidas en ejes del documento: lx (X), ly (Y), lz (Z)
+  var floorT = (function () { var c = noise(512, 512, '#98a2ac', 9000, 0.10), x = c.getContext('2d'); x.strokeStyle = 'rgba(70,80,92,.35)'; x.lineWidth = 2; x.strokeRect(0, 0, 512, 512); return tex(c, 9, 9); })();
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ map: floorT, roughness: 0.75, metalness: 0, envMapIntensity: 0.5 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -820; floor.receiveShadow = true; scene.add(floor);
+
+  /* ---------- materiales y formas ---------- */
+  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.7 }, o || {})); }
+  function metal(c, o) { return mat(c || 0xcfd4da, Object.assign({ metalness: 0.9, roughness: 0.32, envMapIntensity: 1 }, o || {})); }
+  function glow(c, op) { return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op == null ? 0.25 : op, depthWrite: false, toneMapped: false }); }
+  function mesh(g, m) { var o = new THREE.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; return o; }
   function boxD(lx, ly, lz, m) { return mesh(new THREE.BoxGeometry(lx, lz, ly), m); }
+  function at(o, X, Y, Z, parent) { o.position.copy(V(X, Y, Z)); if (parent) parent.add(o); return o; }
   function cylZ(r, len, m, seg) { return mesh(new THREE.CylinderGeometry(r, r, len, seg || 32), m); }
   function cylY(r, len, m) { var c = cylZ(r, len, m); c.rotation.x = Math.PI / 2; return c; }
-  function cylX(r, len, m) { var c = cylZ(r, len, m); c.rotation.z = Math.PI / 2; return c; }
-  function beam(a, b, color, r, op) { // cilindro fino entre dos puntos (vectores three)
-    var d = new THREE.Vector3().subVectors(b, a); var L = d.length();
-    var m = new THREE.Mesh(new THREE.CylinderGeometry(r || 0.7, r || 0.7, L, 8), glow(color, op == null ? 0.85 : op));
-    m.position.copy(a).addScaledVector(d, 0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
-    return m;
+  function rr(w, l, r) { var s = new THREE.Shape(), a = w / 2, b = l / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5); return s; }
+  // prisma vertical de contorno redondeado: w en X, l en Y, entre z0 y z1
+  function prism(w, l, r, z0, z1, m, hole) {
+    var s = rr(w, l, r); if (hole) s.holes.push(rr(w - 2 * hole, l - 2 * hole, Math.max(0.5, r - hole)));
+    var g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 10 }); g.rotateX(-Math.PI / 2); g.translate(0, z0, 0); return mesh(g, m);
   }
+  function beam(a, b, c, r, op) { var d = new THREE.Vector3().subVectors(b, a), m = new THREE.Mesh(new THREE.CylinderGeometry(r || 0.7, r || 0.7, d.length(), 8), glow(c, op == null ? 0.85 : op)); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m; }
+  function cable(pts, parent, c) { var o = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, 1.9, 7), mat(c || 0x15181d, { roughness: 0.7 })); parent.add(o); return o; }
+
+  var profT = (function () { var c = cv(64, 64), x = c.getContext('2d'); x.fillStyle = '#c9ced4'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#4c545d'; x.fillRect(0, 27, 64, 10); x.fillStyle = '#e8ecef'; x.fillRect(0, 24, 64, 2); x.fillStyle = '#a4acb5'; x.fillRect(0, 38, 64, 2); return c; })();
+  var profH = metal(0xffffff, { map: tex(profT), metalness: 0.6, roughness: 0.4 });
+  var profV = (function () { var t = tex(profT); t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; return metal(0xffffff, { map: t, metalness: 0.6, roughness: 0.4 }); })();
+  var steel = metal(0xd5d9de), dark = mat(0x22272e, { roughness: 0.6 }), white = mat(0xf4f5f3, { roughness: 0.6 });
+  var threadT = (function () { var c = cv(8, 16), x = c.getContext('2d'); x.fillStyle = '#d4d7da'; x.fillRect(0, 0, 8, 16); x.fillStyle = '#7e868e'; x.fillRect(0, 9, 8, 7); return c; })();
 
   /* ---------- capas ---------- */
-  var G = {};
-  var labelsOn = true;
-  var rigBuilding = false;
-  function layer(key, title) { var g = new THREE.Group(); g.name = key; scene.add(g); G[key] = { g: g, title: title, labels: [], on: true }; return g; }
-  function label(key, text, pos, parent) {
-    var d = document.createElement('div'); d.className = 'lbl'; d.style.setProperty('--c', hex(COL[key] || 0x334155)); d.innerHTML = text;
-    var l = new THREE.CSS2DObject(d); l.position.copy(pos); (parent || G[key].g).add(l); G[rigBuilding ? 'explode' : key].labels.push(d); return l;
+  var line = new THREE.Group(); scene.add(line);
+  var G = {}, labelsOn = true, focusKey = null, exploded = false;
+  function layer(key, title, parent) { var g = new THREE.Group(); (parent || line).add(g); G[key] = { g: g, title: title, labels: [], on: true }; g.userData.key = key; return g; }
+  function label(layerKey, colKey, shortTxt, longTxt, pos, parent, cls) {
+    var d = document.createElement('div'); d.className = 'lbl' + (cls ? ' ' + cls : ''); d.style.setProperty('--c', hex(COL[colKey] || 0x334155));
+    var o = new THREE.CSS2DObject(d); o.position.copy(pos); (parent || G[layerKey].g).add(o);
+    G[layerKey].labels.push({ o: o, d: d, s: shortTxt, l: longTxt || shortTxt }); return o;
   }
   function refreshLabels() {
-    Object.keys(G).forEach(function (k) { G[k].labels.forEach(function (el) { el.style.visibility = (G[k].on && G[k].g.visible && labelsOn) ? 'visible' : 'hidden'; }); });
+    Object.keys(G).forEach(function (k) {
+      var L = G[k], inEx = k === 'explode', vis = L.on && labelsOn && (inEx === exploded) && (!focusKey || focusKey === k || inEx || k === 'cotas');
+      L.labels.forEach(function (l) { l.o.visible = vis; l.d.innerHTML = (focusKey === k || inEx) ? l.l : l.s; });
+    });
   }
 
-  /* ---------- LEDs de estado por estación ---------- */
-  var LED = {}; var ledState = {};
-  function led(key, pos, parent) {
-    var m = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000 });
-    var s = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 12), m); s.position.copy(pos); (parent || G[key].g).add(s);
-    (LED[key] = LED[key] || []).push(m); return s;
-  }
+  /* ---------- LED de cada estación ---------- */
+  var LED = {}, ledState = {};
+  function led(key, parent, pos) { var m = new THREE.MeshStandardMaterial({ color: 0x3a434d, emissive: 0x000000, roughness: 0.3 }), s = new THREE.Mesh(new THREE.SphereGeometry(2.6, 14, 10), m); s.position.copy(pos); parent.add(s); (LED[key] = LED[key] || []).push(m); }
   function flash(key, ok) { ledState[key] = { t: performance.now(), ok: ok }; }
   function updateLeds() {
     var now = performance.now();
-    Object.keys(LED).forEach(function (k) {
-      var st = ledState[k]; var active = st && now - st.t < 450;
-      var c = active ? (st.ok ? 0x22c55e : 0xef4444) : 0x334155;
-      LED[k].forEach(function (m) { m.color.setHex(c); m.emissive.setHex(active ? c : 0x000000); m.emissiveIntensity = active ? 0.9 : 0; });
-    });
+    Object.keys(LED).forEach(function (k) { var st = ledState[k], on = st && now - st.t < 600, c = on ? (st.ok ? 0x1fd15f : 0xff2d2d) : 0x3a434d; LED[k].forEach(function (m) { m.color.setHex(c); m.emissive.setHex(on ? c : 0); m.emissiveIntensity = on ? 1.6 : 0; }); });
   }
 
-  /* ---------- constructores de sensores (reutilizados en la vista explosionada) ---------- */
-  function mkInductive(color, len, r) { // eje vertical, cara activa en y = 0 (se rota según el caso); r = radio (M18 → 9, M30 → 15)
-    r = r || 9;
-    var g = new THREE.Group();
-    var body = cylZ(r, len, metal(0xc9ced6)); body.position.y = len / 2; g.add(body);
-    var face = cylZ(r + 0.3, 2.2, mat(color, { roughness: 0.4 })); face.position.y = 1.1; g.add(face);
-    var nut1 = mesh(new THREE.CylinderGeometry(r + 4, r + 4, 4, 6), metal(0xaab3bd)); nut1.position.y = len * 0.45; g.add(nut1);
-    var con = cylZ(6, 10, mat(0x1f2937)); con.position.y = len + 5; g.add(con);
-    return g;
+  /* ---------- sensores ---------- */
+  function mkInductive(key, len, r) { // cara activa en y = 0 mirando a -y
+    var g = new THREE.Group(), t = tex(threadT, 1, len / 1.5), b = cylZ(r, len, metal(0xffffff, { map: t, metalness: 0.75, roughness: 0.38 }), 40); b.position.y = len / 2 + r * 0.7; g.add(b);
+    var f = cylZ(r - 0.6, r * 0.7, mat(COL[key], { roughness: 0.45 }), 40); f.position.y = r * 0.35; g.add(f); // cabeza de plástico (no apantallado)
+    [0.42, 0.62].forEach(function (k) { var n = mesh(new THREE.CylinderGeometry(r * 1.42, r * 1.42, r * 0.42, 6), steel); n.position.y = len * k + r * 0.7; g.add(n); });
+    var c = cylZ(6.5, 13, dark); c.position.y = len + r * 0.7 + 6; g.add(c); led(key, g, new THREE.Vector3(6, len + r * 0.7 + 2, 0)); return g;
   }
-  function mkE3FA(color) { // eje de visión a lo largo de +y local
-    var g = new THREE.Group();
-    var body = cylZ(9, 44, metal(0xb8c0c9)); body.position.y = -22; g.add(body);
-    var lens = cylZ(8, 2, mat(0x991b1b, { roughness: 0.2 })); lens.position.y = 0; g.add(lens);
-    var cap = cylZ(7, 8, mat(color)); cap.position.y = -48; g.add(cap);
-    return g;
+  function mkBarrel(key, red) { // fotoeléctrico M18; mira hacia +y
+    var g = new THREE.Group(), b = cylZ(9, 40, metal(0xffffff, { map: tex(threadT, 1, 26), metalness: 0.75, roughness: 0.38 }), 36); b.position.y = -20; g.add(b);
+    var l = cylZ(7.6, 1.6, mat(red ? 0x8c1010 : 0x2a0d0d, { roughness: 0.08, metalness: 0.2 })); l.position.y = 0.4; g.add(l);
+    var n = mesh(new THREE.CylinderGeometry(12.5, 12.5, 4, 6), steel); n.position.y = -14; g.add(n);
+    var c = cylZ(7.5, 12, mat(COL[key])); c.position.y = -46; g.add(c); led(key, g, new THREE.Vector3(0, -40, 9)); return g;
   }
-  function mkLaser() { // E3AS-HL aprox. 12 x 20 x 32 mm; mira hacia +y local
-    var g = new THREE.Group();
-    var b = mesh(new THREE.BoxGeometry(12, 20, 32), mat(0x9aa3ad, { metalness: 0.5, roughness: 0.35 })); b.position.y = -10; g.add(b);
-    var w = mesh(new THREE.BoxGeometry(10, 1, 14), mat(0x111827, { roughness: 0.1 })); w.position.y = 0.2; g.add(w);
-    var top = mesh(new THREE.BoxGeometry(12.2, 6, 32.2), mat(COL.r2)); top.position.y = -17; g.add(top);
-    return g;
+  function mkLaser(key) { // sensor láser compacto con display; mira hacia +y
+    var g = new THREE.Group(), b = mesh(new THREE.BoxGeometry(18, 30, 44), metal(0x9ca4ad, { roughness: 0.42, metalness: 0.7 })); b.position.y = -15; g.add(b);
+    var w = mesh(new THREE.BoxGeometry(14, 0.8, 32), mat(0x14060a, { roughness: 0.05, metalness: 0.3 })); w.position.y = 0.2; g.add(w);
+    var s = mesh(new THREE.BoxGeometry(18.4, 5, 44.4), mat(COL[key])); s.position.y = -27; g.add(s);
+    var d = new THREE.Mesh(new THREE.BoxGeometry(0.6, 12, 22), new THREE.MeshStandardMaterial({ color: 0x04140a, emissive: 0x19c46b, emissiveIntensity: 0.55 })); d.position.set(9.2, -13, 0); g.add(d);
+    var c = cylZ(4.5, 12, dark); c.position.set(0, -36, -14); g.add(c); led(key, g, new THREE.Vector3(0, -31, 12)); return g;
   }
-  function mkReader() {
-    var g = new THREE.Group();
-    var b = boxD(45, 40, 30, mat(0x0e7490, { roughness: 0.4 })); g.add(b);
-    var lens = cylZ(9, 6, mat(0x111827, { roughness: 0.1 })); lens.position.y = -17; g.add(lens);
-    var ring = mesh(new THREE.TorusGeometry(13, 2, 8, 24), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x9be7ff, emissiveIntensity: 0.6 })); ring.rotation.x = Math.PI / 2; ring.position.y = -15.5; g.add(ring);
-    return g;
+  function mkColor() { // sensor de color; mira hacia -y
+    var g = new THREE.Group(), b = mesh(new THREE.BoxGeometry(24, 48, 38), mat(0x23282f, { roughness: 0.45 })); b.position.y = 27; g.add(b);
+    var s = mesh(new THREE.BoxGeometry(24.4, 6, 38.4), mat(COL.r3)); s.position.y = 48; g.add(s);
+    var l = cylZ(7, 4, steel); l.position.y = 2; g.add(l); var o = cylZ(5, 1, mat(0xdfeaff, { roughness: 0.05 })); o.position.y = 0.2; g.add(o);
+    var c = cylZ(5, 12, dark); c.position.set(0, 57, -8); g.add(c); led('r3', g, new THREE.Vector3(0, 52, 10)); return g;
   }
-  function mkFiberHead() { // cabeza de fibra coaxial; mira hacia -y local
-    var g = new THREE.Group();
-    var h = cylZ(2.5, 22, metal(0xd1d5db)); h.position.y = 11; g.add(h);
-    var sl = cylZ(3.2, 6, mat(COL.r3)); sl.position.y = 20; g.add(sl);
-    return g;
+  function mkReader() { // lector de códigos; mira hacia +y
+    var g = new THREE.Group(), b = mesh(new THREE.BoxGeometry(45, 26, 45), mat(0x1c2f57, { roughness: 0.4, metalness: 0.4 })); b.position.y = -13; g.add(b);
+    var w = mesh(new THREE.BoxGeometry(38, 0.8, 38), mat(0x0a0d12, { roughness: 0.05 })); w.position.y = 0.2; g.add(w);
+    [[-13, -13], [13, -13], [-13, 13], [13, 13], [0, -14], [0, 14], [-14, 0], [14, 0]].forEach(function (p) { var l = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.6, 12), new THREE.MeshStandardMaterial({ color: 0xff8080, emissive: 0xff2020, emissiveIntensity: 0.9 })); l.position.set(p[0], 0.8, p[1]); g.add(l); });
+    var o = cylZ(6, 1.4, metal(0x39414b, { roughness: 0.1 })); o.position.y = 0.8; g.add(o); led('r5', g, new THREE.Vector3(23, -8, 0)); return g;
   }
 
-  /* ---------- texturas (dibujadas en canvas a partir de las fotos de la muestra) ---------- */
-  // Estuche real: 110 (Y) × 65 (X) × 25 (Z) mm. 10 px por mm.
-  function canvasFor(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  function waves(x, w, y0, y1, col) {
-    x.strokeStyle = col; x.lineWidth = 2;
-    for (var yy = y0; yy < y1; yy += 26) { x.beginPath(); for (var i = 0; i <= w; i += 8) { var v = yy + Math.sin(i / 22) * 5; if (i === 0) x.moveTo(i, v); else x.lineTo(i, v); } x.stroke(); }
+  /* ---------- impresión de los estuches (diseños genéricos, 10 px por mm) ---------- */
+  function fillet(x, cx, cy, L, a) {
+    x.save(); x.translate(cx, cy); x.rotate(a); var g = x.createLinearGradient(0, -42, 0, 42); g.addColorStop(0, '#51606d'); g.addColorStop(0.35, '#8e9ba6'); g.addColorStop(0.62, '#e8edf0'); g.addColorStop(1, '#aab4bc');
+    x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 8; x.fillStyle = g; x.beginPath(); x.moveTo(-L / 2, -26); x.bezierCurveTo(-L / 4, -52, L / 4, -40, L / 2, 0); x.bezierCurveTo(L / 4, 44, -L / 4, 46, -L / 2, 30); x.closePath(); x.fill(); x.shadowColor = 'transparent';
+    x.strokeStyle = 'rgba(60,70,80,.28)'; x.lineWidth = 2; for (var i = -L / 2 + 20; i < L / 2 - 50; i += 13) { x.beginPath(); x.moveTo(i, -30); x.lineTo(i + 9, 32); x.stroke(); } x.restore();
   }
-  function sardine(x, cx, cy, L) {
-    var g = x.createLinearGradient(0, cy - 40, 0, cy + 40); g.addColorStop(0, '#4b5f73'); g.addColorStop(0.5, '#c9d3dc'); g.addColorStop(1, '#7d8b98');
-    x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, L / 2, 32, 0, 0, Math.PI * 2); x.fill();
-    x.fillStyle = '#e23b2e'; x.beginPath(); x.arc(cx + L / 2 + 60, cy - 30, 30, 0, 7); x.fill(); x.beginPath(); x.arc(cx - L / 2 - 60, cy + 30, 30, 0, 7); x.fill();
-    x.fillStyle = '#3f8f3a'; x.beginPath(); x.ellipse(cx + L / 2 + 60, cy + 40, 22, 14, 0.6, 0, 7); x.fill(); x.beginPath(); x.ellipse(cx - L / 2 - 50, cy - 40, 22, 14, -0.6, 0, 7); x.fill();
-  }
-  function makeTop(client) {
-    var c = canvasFor(650, 1100), x = c.getContext('2d');
-    x.translate(650, 0); x.rotate(Math.PI / 2); // coordenadas del diseño: 1100 (ancho) × 650 (alto); borde superior del diseño → +X
-    if (client === 'CLI_A') {
-      x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1100, 650);
-      waves(x, 1100, 20, 470, '#c7ccd2');
-      x.fillStyle = '#e8573f'; x.beginPath(); x.moveTo(0, 470); for (var i = 0; i <= 1100; i += 10) x.lineTo(i, 470 + Math.sin(i / 40) * 10); x.lineTo(1100, 650); x.lineTo(0, 650); x.fill();
-      x.fillStyle = '#16264f'; x.font = '900 120px "Arial Black", Arial'; x.textAlign = 'center'; x.fillText('CLIENTE A', 550, 210);
-      sardine(x, 520, 330, 330);
-      x.fillStyle = '#fff'; x.font = 'bold 62px Arial'; x.fillText('SARDINAS “Sardinillas”', 520, 555);
-      x.font = '48px Arial'; x.fillText('en Tomate', 520, 615);
-      x.save(); x.translate(1075, 40); x.rotate(Math.PI / 2); x.fillStyle = '#333'; x.font = '20px Arial'; x.textAlign = 'left'; x.fillText('Sugerencia de presentación.', 0, 0); x.restore();
+  function tomato(x, cx, cy, r) { var g = x.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r); g.addColorStop(0, '#ff9a80'); g.addColorStop(0.3, '#e53422'); g.addColorStop(1, '#98140d'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.fillStyle = '#3f7d2c'; for (var k = 0; k < 5; k++) { x.save(); x.translate(cx, cy - r * 0.72); x.rotate(k * 1.256 + 0.3); x.beginPath(); x.ellipse(r * 0.3, 0, r * 0.34, r * 0.09, 0, 0, 7); x.fill(); x.restore(); } }
+  function topArt(k) {
+    var c = cv(650, 1100), x = c.getContext('2d'); x.translate(650, 0); x.rotate(Math.PI / 2);
+    if (k === 'CLI_A') {
+      x.fillStyle = '#fbfbf9'; x.fillRect(0, 0, 1100, 650); x.strokeStyle = '#d3d8dd'; x.lineWidth = 2;
+      for (var yy = 16; yy < 470; yy += 24) { x.beginPath(); for (var i = 0; i <= 1100; i += 8) x[i ? 'lineTo' : 'moveTo'](i, yy + Math.sin(i / 24 + yy) * 5); x.stroke(); }
+      x.fillStyle = '#e8573f'; x.beginPath(); x.moveTo(0, 462); for (i = 0; i <= 1100; i += 10) x.lineTo(i, 462 + Math.sin(i / 70) * 14); x.lineTo(1100, 650); x.lineTo(0, 650); x.fill();
+      x.fillStyle = '#16264f'; x.font = '900 118px "Arial Black",Arial'; x.textAlign = 'center'; x.fillText('CLIENTE A', 560, 190);
+      fillet(x, 520, 330, 430, -0.05); tomato(x, 820, 340, 52); tomato(x, 905, 372, 42);
+      x.fillStyle = '#fff'; x.font = 'bold 62px Arial'; x.fillText('SARDINAS', 520, 555); x.font = '46px Arial'; x.fillText('en tomate', 520, 612);
+      x.save(); x.translate(1070, 30); x.rotate(Math.PI / 2); x.fillStyle = '#555'; x.font = '19px Arial'; x.textAlign = 'left'; x.fillText('Sugerencia de presentación.', 0, 0); x.restore();
     } else {
-      x.fillStyle = '#e3101c'; x.fillRect(0, 0, 1100, 650);
-      x.fillStyle = '#1f63b6'; x.fillRect(0, 0, 1100, 330);
-      x.fillStyle = '#fff'; x.font = 'italic 900 150px "Arial Black", Arial'; x.textAlign = 'center'; x.fillText('Cliente B', 500, 250);
-      x.font = '44px Arial'; x.fillText('®', 1040, 70);
-      x.fillStyle = '#3b0a0a'; x.textAlign = 'left'; x.font = '52px Arial'; x.fillText('Sardinas en', 60, 500);
-      x.font = 'bold 56px Arial'; x.fillText('salsa de tomate.', 60, 570);
+      x.fillStyle = '#e01c2f'; x.fillRect(0, 0, 1100, 650); var g = x.createLinearGradient(0, 0, 0, 290); g.addColorStop(0, '#0a86c8'); g.addColorStop(1, '#0b3f7d'); x.fillStyle = g;
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(1100, 0); x.lineTo(1100, 277); x.bezierCurveTo(760, 330, 380, 262, 0, 285); x.fill();
+      x.fillStyle = '#fff'; x.font = 'italic 900 150px "Arial Black",Arial'; x.textAlign = 'left'; x.fillText('Cliente B', 96, 205);
+      tomato(x, 930, 330, 70); tomato(x, 1030, 345, 78); fillet(x, 740, 430, 480, 0.16); fillet(x, 790, 510, 460, 0.1); fillet(x, 850, 585, 420, 0.03);
+      x.fillStyle = '#2b0508'; x.font = '52px Arial'; x.fillText('Sardinas en', 40, 440); x.font = 'bold 54px Arial'; x.fillText('salsa de tomate.', 40, 510);
     }
-    // punto de lectura del sensor de color: 10 mm del borde superior, 15 mm del extremo derecho
-    x.strokeStyle = '#16a34a'; x.lineWidth = 6; x.beginPath(); x.arc(950, 100, 24, 0, Math.PI * 2); x.stroke();
-    var t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+    return tex(c);
   }
-  function makeBase(client) { // cara -y: arriba del canvas = +Y, izquierda = -X
-    var c = canvasFor(650, 1100), x = c.getContext('2d');
-    x.fillStyle = client === 'CLI_A' ? '#f4a48c' : '#d8323b'; x.fillRect(0, 0, 650, 1100);
-    x.fillStyle = 'rgba(40,20,20,.55)'; for (var r = 0; r < 14; r++) x.fillRect(330, 120 + r * 34, 260, 10);
-    // EAN-13: Y −50…−16, X −27,5…−9,5  → filas 710–1050, columnas 50–230
-    x.fillStyle = '#fff'; x.fillRect(50, 710, 180, 340);
-    x.fillStyle = '#111'; for (var k = 0; k < 60; k++) { var w = (k * 7919) % 3 + 1; x.fillRect(65, 730 + k * 5, 120, w); }
-    var t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  function eanArt(x, X, Y) { x.fillStyle = '#fff'; x.fillRect(X, Y, 180, 340); x.fillStyle = '#111'; var p = '10100110100110100111011011001000110101010100001011100101110100110110010111001101'; for (var k = 0; k < 95; k++) if (k < 3 || k > 91 || p[k % p.length] === '1') x.fillRect(X + 18, Y + 28 + k * 3, k < 3 || k > 91 ? 140 : 122, 3); }
+  function baseArt(k) {
+    var c = cv(650, 1100), x = c.getContext('2d'); x.fillStyle = k === 'CLI_A' ? '#ee7f69' : '#d21d2f'; x.fillRect(0, 0, 650, 1100);
+    x.fillStyle = 'rgba(40,12,12,.6)'; for (var r = 0; r < 15; r++) x.fillRect(340, 110 + r * 30, rnd(170, 250), 7);
+    x.strokeStyle = 'rgba(40,12,12,.6)'; x.lineWidth = 3; x.strokeRect(330, 610, 270, 400); for (r = 1; r < 8; r++) x.strokeRect(330, 610, 270, r * 50);
+    eanArt(x, 50, 710); return tex(c);
   }
-  function makeSide(client) { // laterales largos (110 × 25)
-    var c = canvasFor(1100, 250), x = c.getContext('2d');
-    x.fillStyle = client === 'CLI_A' ? '#e8573f' : '#e3101c'; x.fillRect(0, 0, 1100, 250);
-    x.fillStyle = '#fff'; x.font = '900 70px "Arial Black", Arial'; x.textAlign = 'left'; x.fillText(client === 'CLI_A' ? 'CLIENTE A' : 'Cliente B', 80, 110);
-    x.font = 'bold 44px Arial'; x.fillText(client === 'CLI_A' ? 'SARDINAS “Sardinillas”' : 'Sardinas en salsa', 480, 120);
-    var t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
-  }
-  function makeFlap(client, lote) { // solapa visible (63 × 23): bisagra arriba
-    var c = canvasFor(630, 230), x = c.getContext('2d');
-    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 630, 70);
-    x.fillStyle = client === 'CLI_A' ? '#e8573f' : '#e3101c'; x.fillRect(0, 70, 630, 160);
-    x.fillStyle = '#16264f'; x.font = 'bold 26px Arial'; x.textAlign = 'center'; x.fillText('SARDINAS “Sardinillas” en Tomate', 315, 45);
-    if (lote) { x.fillStyle = '#111'; x.font = 'bold 30px monospace'; x.fillText('P L26/2233 028 29169', 315, 140); x.fillText('BB: 30.06.2031', 315, 180); }
-    var t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
-  }
-  var TEX = {};
-  ['CLI_A', 'CLI_B'].forEach(function (k) { TEX[k] = { top: makeTop(k), base: makeBase(k), side: makeSide(k), flap: makeFlap(k, true), flapPlain: makeFlap(k, false) }; });
-  var xray = false;
-  var estucheMats = [];
+  function sideArt(k) { var c = cv(1100, 250), x = c.getContext('2d'); x.fillStyle = k === 'CLI_A' ? '#e8573f' : '#e01c2f'; x.fillRect(0, 0, 1100, 250); if (k === 'CLI_B') { x.fillStyle = '#0b5fa5'; x.fillRect(30, 25, 320, 130); } x.fillStyle = '#fff'; x.font = (k === 'CLI_A' ? '900 58px "Arial Black"' : 'italic 900 56px "Arial Black"') + ',Arial'; x.fillText(k === 'CLI_A' ? 'CLIENTE A' : 'Cliente B', 50, 115); x.font = 'bold 34px Arial'; x.fillText('Sardinas en tomate', 420, 70); x.fillStyle = 'rgba(255,255,255,.7)'; for (var i = 0; i < 5; i++) x.fillRect(420, 100 + i * 24, rnd(380, 610), 6); return tex(c); }
+  function flapArt(k, lot) { var c = cv(630, 230), x = c.getContext('2d'); x.fillStyle = k === 'CLI_A' ? '#fbfbf9' : '#0b5fa5'; x.fillRect(0, 0, 630, 70); x.fillStyle = k === 'CLI_A' ? '#e8573f' : '#e01c2f'; x.fillRect(0, 70, 630, 160); x.fillStyle = k === 'CLI_A' ? '#16264f' : '#fff'; x.font = 'bold 28px Arial'; x.textAlign = 'center'; x.fillText('Sardinas en tomate', 315, 46); if (lot) { x.fillStyle = '#14100f'; x.font = 'bold 30px Consolas,monospace'; x.fillText('L26/2233 028', 315, 140); x.fillText('30.06.2031', 315, 182); } return tex(c); }
+  var kraft = mat(0xd9c5a0, { roughness: 0.9 });
+  var printed = []; // materiales de cartón (los comparten todos los estuches)
+  function ink(t) { var m = mat(0xffffff, { map: t, roughness: 0.38, envMapIntensity: 0.45 }); printed.push(m); return m; }
+  printed.push(kraft);
+  var ART = {}; ['CLI_A', 'CLI_B'].forEach(function (k) { ART[k] = { top: ink(topArt(k)), base: ink(baseArt(k)), side: ink(sideArt(k)), lot: ink(flapArt(k, true)), flap: ink(flapArt(k, false)) }; });
 
-  /* ---------- estuche + lata (medidas reales) ---------- */
-  var EST = { x: 65, y: 110, z: 25 }, LATA = { x: 63, y: 106, z: 24 }, LATA_CORTA = 70.7;
-  function texMat(t) { var m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.35 }); m.transparent = true; return m; }
-  function makeEstuche(o) {
-    var g = new THREE.Group(), T = TEX[o.client];
-    var mats = [texMat(T.side), texMat(T.side), texMat(T.top), texMat(T.base), mat(0xead6b4), mat(0xead6b4)];
-    mats.forEach(function (m) { m.transparent = true; estucheMats.push(m); });
-    var body = new THREE.Mesh(new THREE.BoxGeometry(EST.x, EST.z, EST.y), mats); body.position.y = EST.z / 2; body.castShadow = true; g.add(body);
+  /* ---------- lata y estuche ---------- */
+  var alu = metal(0xd9dde1, { roughness: 0.28 }), aluLid = metal(0xe6e8ea, { roughness: 0.2 }), sauce = mat(0xb8330f, { roughness: 0.3 });
+  var canCache = {};
+  function mkCan(kind) { // kind: ok | short | nolid | swollen
+    if (canCache[kind]) return canCache[kind].clone();
+    var g = new THREE.Group(), L = kind === 'short' ? 70.7 : 106;
+    if (kind === 'nolid') { g.add(prism(61, L - 2, 14, 3, 23, alu, 0.7)); g.add(prism(60, L - 3, 13.5, 3, 4, alu)); g.add(prism(63, L, 15, 0, 3, alu, 1.4)); g.add(prism(63, L, 15, 22.6, 23.4, alu, 1.6)); g.add(prism(59, L - 4, 13, 4, 17, sauce)); [-14, 0, 14].forEach(function (d) { var f = mesh(new THREE.SphereGeometry(1, 20, 12), metal(0x9aa7b2, { roughness: 0.35 })); f.scale.set(7, 4, L * 0.38); f.position.set(d, 17, 0); g.add(f); }); }
+    else {
+      g.add(prism(61, L - 2, 14, 3, 21, alu)); g.add(prism(63, L, 15, 0, 3, alu, 1.2)); g.add(prism(63, L, 15, 21, 24, alu, 1.2)); g.add(prism(59, L - 4, 13, 21, 21.3, aluLid)); g.add(prism(52, L - 12, 11, 21.3, 21.7, aluLid, 1));
+      if (kind === 'swollen') { var d = mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), aluLid); d.scale.set(28, 6.2, L / 2 - 4); d.position.y = 21; g.add(d); }
+      var up = kind === 'swollen' ? 4 : 0, ring = mesh(new THREE.TorusGeometry(8, 1.1, 10, 30), alu); ring.rotation.x = Math.PI / 2; ring.scale.set(1, 1.75, 0.7); ring.position.set(0, 22.4 + up * 0.5, -L / 2 + 21); g.add(ring); var rv = cylZ(3, 1.4, alu); rv.position.set(0, 22.2 + up * 0.8, -L / 2 + 38); g.add(rv);
+    }
+    canCache[kind] = g; return g.clone();
+  }
+  var gBody = new THREE.BoxGeometry(65, 25, 110), gFlap = new THREE.BoxGeometry(63, 23, 0.6), gDust = new THREE.BoxGeometry(0.6, 23, 18);
+  var gBulge = (function () { var g = new THREE.PlaneGeometry(64.8, 109.8, 20, 28); g.rotateX(-Math.PI / 2); var p = g.attributes.position; for (var i = 0; i < p.count; i++) { var u = p.getX(i) / 32.4, v = p.getZ(i) / 54.9; p.setY(i, 0.05 + 3.4 * Math.max(0, 1 - u * u) * Math.max(0, 1 - v * v)); } g.computeVertexNormals(); return g; })();
+  var DEF = {
+    sin_lata: { bit: 'SIN_LATA', n: 'Sin lata', st: 'r1', out: 'des', x: true, t: 'Ningún inductivo ve metal: el estuche va vacío.' },
+    lata_corta: { bit: 'LATA_CORTA', n: 'Lata corta', st: 'r1', out: 'des', x: true, t: 'La lata mide 1/3 menos y no llega a los dos inductivos a la vez.' },
+    sin_tapa: { bit: 'SIN_TAPA', n: 'Sin tapa', st: 'r7', out: 'des', x: true, t: 'El inductivo superior no ve metal: la lata no tiene tapa.' },
+    solapa: { bit: 'SOLAPA_LEVANTADA', n: 'Solapa levantada', st: 'r2', out: 'rec', t: 'El láser mide que el borde de la solapa se separa más de 2,5 mm.' },
+    cliente: { bit: 'CLIENTE_ERRONEO', n: 'Cliente erróneo', st: 'r3', out: 'rec', t: 'El color leído no es el de la orden activa.' },
+    volcado: { bit: 'ESTUCHE_VOLCADO', n: 'Estuche volcado', st: 'r3', out: 'rec', t: 'El color no es blanco ni azul: el estuche va del revés.' },
+    abombada: { bit: 'LATA_ABOMBADA', n: 'Lata abombada', st: 'r8', out: 'des', x: true, t: 'El láser superior mide más altura de la normal: la lata está hinchada.' }
+  };
+  function mkEstuche(client, def) {
+    var o = new THREE.Group(), g = new THREE.Group(), A = ART[client]; o.add(g);
+    var b = mesh(gBody, [A.side, A.side, A.top, A.base, kraft, kraft]); b.position.y = 12.5; g.add(b);
+    if (def === 'abombada') { var bg = mesh(gBulge, A.top); bg.position.y = 25; g.add(bg); }
     [1, -1].forEach(function (s) {
-      var fm = [mat(0xead6b4), mat(0xead6b4), mat(0xead6b4), mat(0xead6b4), texMat(s > 0 ? T.flap : T.flapPlain), texMat(T.flapPlain)];
-      if (s < 0) { fm[4] = mat(0xead6b4); fm[5] = texMat(T.flapPlain); }
-      fm.forEach(function (m) { m.transparent = true; estucheMats.push(m); });
-      var p = new THREE.Group(); p.position.set(0, EST.z, s * (EST.y / 2 + 0.35)); // bisagra en la arista superior
-      var f = new THREE.Mesh(new THREE.BoxGeometry(63, 23, 0.6), fm); f.position.y = -11.5; f.castShadow = true; p.add(f);
-      if (o.flap && s === 1) p.rotation.x = -0.26; // solapa levantada (borde libre abajo, exagerado para verlo)
+      var p = new THREE.Group(), f = mesh(gFlap, [kraft, kraft, kraft, kraft, s > 0 ? A.lot : kraft, s > 0 ? kraft : A.flap]); p.position.set(0, 25, s * 55.35); f.position.y = -11.5; p.add(f);
+      if (def === 'solapa' && s > 0) { p.rotation.x = -0.34; [-30, 30].forEach(function (d) { var du = mesh(gDust, kraft); du.position.set(d, 12.5, 57); du.scale.z = 0.25; g.add(du); }); }
       g.add(p);
     });
-    if (o.can !== 'none') {
-      var L = o.can === 'short' ? LATA_CORTA : LATA.y;
-      var cg = new THREE.Group();
-      var cb = mesh(new THREE.BoxGeometry(LATA.x, LATA.z, L), metal(0xc3ccd6)); cb.position.y = 0.5 + LATA.z / 2; cg.add(cb);
-      if (o.lid) {
-        var lid = mesh(new THREE.BoxGeometry(LATA.x - 3, 0.6, L - 3), metal(0xe2e8f0)); lid.position.y = 24.8; cg.add(lid);
-        var ring = mesh(new THREE.TorusGeometry(8, 1.6, 8, 20), metal(0xaab4bf)); ring.rotation.x = Math.PI / 2; ring.scale.set(1, 1.9, 1); ring.position.set(0, 25.3, -L / 2 + 23); cg.add(ring);
-      } else {
-        var food = mesh(new THREE.BoxGeometry(LATA.x - 5, 2, L - 5), mat(0xc2410c, { roughness: 0.8 })); food.position.y = 21; cg.add(food);
-      }
-      if (o.can === 'short') cg.position.z = (Math.random() * 2 - 1) * 18;
-      g.add(cg);
-    }
-    applyXray(mats);
-    return g;
+    if (def !== 'sin_lata') { var c = mkCan(def === 'lata_corta' ? 'short' : def === 'sin_tapa' ? 'nolid' : def === 'abombada' ? 'swollen' : 'ok'); c.position.y = 0.5; if (def === 'lata_corta') c.position.z = rnd(-14, 14); c.visible = xray; c.userData.can = true; g.add(c); o.userData.can = c; }
+    if (def === 'volcado') { g.rotation.x = Math.PI; g.position.y = 25; }
+    return o;
   }
-  function applyXray(list) {
-    (list || estucheMats).forEach(function (m) { m.opacity = xray ? 0.22 : 1; m.depthWrite = !xray; m.needsUpdate = true; });
-    if (!list) estucheMats.forEach(function (m) { m.opacity = xray ? 0.22 : 1; });
+  var xray = false;
+  function applyXray() {
+    printed.forEach(function (m) { m.transparent = xray; m.opacity = xray ? 0.2 : 1; m.depthWrite = !xray; m.needsUpdate = true; });
+    items.forEach(function (i) { if (i.g.userData.can) i.g.userData.can.visible = xray; });
+    if ($('btnXray')) $('btnXray').classList.toggle('on', xray);
   }
 
   /* =====================================================================
-     LÍNEA ESTÁTICA (cotas v2 con medidas reales)
+     LÍNEA
      ===================================================================== */
-  // --- cintas: cinta 1 hasta X 352, hueco de transferencia de 15 mm, cinta 2 desde X 367
-  var gC = layer('cinta', 'Cintas y bastidor');
-  var beltMat = mat(0x2f3b45, { roughness: 0.9 }); beltMat.transparent = true;
-  var belt1 = boxD(602, 150, 1.2, beltMat); belt1.position.copy(V(-250 + 301, 0, -0.6)); gC.add(belt1);
-  var belt2 = boxD(533, 150, 1.2, beltMat); belt2.position.copy(V(367 + 266.5, 0, -0.6)); gC.add(belt2);
-  var bedMat = mat(0xf8fafc, { roughness: 0.8 }); bedMat.transparent = true;
-  var bed = boxD(330, 148, 14, bedMat); bed.position.copy(V(170, 0, -8.4)); gC.add(bed);
-  var railMat = metal(0xb8c2cc); railMat.transparent = true;
-  [-81, 81].forEach(function (y) { var r = boxD(1150, 6, 40, railMat); r.position.copy(V(325, y, -22)); gC.add(r); });
-  [-250, 900].forEach(function (x) { var d = cylY(31, 156, metal(0x9aa5b1)); d.position.copy(V(x, 0, -31)); gC.add(d); });
-  [352, 367].forEach(function (x) { var d = cylY(6, 152, metal(0x9aa5b1)); d.position.copy(V(x, 0, -6)); gC.add(d); });
-  [[-200, -70], [-200, 70], [850, -70], [850, 70], [560, -70], [560, 70]].forEach(function (p) { var l = boxD(40, 40, 718, metal(0xa3adb8)); l.position.copy(V(p[0], p[1], -42 - 359)); gC.add(l); });
-  var enc = cylY(16, 28, mat(0x111827)); enc.position.copy(V(-250, -100, -31)); gC.add(enc);
-  label('cinta', 'Encoder (0,1 mm/pulso)', V(-250, -110, 10));
-  label('cinta', 'Hueco de transferencia 15 mm', V(360, 80, -10));
-  var arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), V(-180, -40, 40), 110, 0x1b2430, 22, 12); gC.add(arrow);
-  label('cinta', 'Avance → X+', V(-120, -40, 65));
+  var XR = 700, XD = 820, XC = 900, XEND = 1000, PITCH = 120;
+  var gC = layer('cinta', 'Cinta y bastidor');
+  var beltT = (function () { var c = noise(256, 128, '#2f6c9c', 2600, 0.07), x = c.getContext('2d'); x.fillStyle = 'rgba(10,30,50,.16)'; for (var i = 0; i < 256; i += 16) x.fillRect(i, 0, 5, 128); return c; })();
+  var beltTs = [];
+  function belt(x0, x1) {
+    var L = x1 - x0, t = tex(beltT, L / 120, 1); beltTs.push(t); var side = mat(0x255a85, { transparent: true });
+    var top = mat(0xffffff, { map: t, roughness: 0.62, transparent: true }); var b = mesh(new THREE.BoxGeometry(L, 1.2, 74), [side, side, top, side, side, side]); at(b, (x0 + x1) / 2, 0, -0.6, gC); seeThru.push(top, side);
+    var r = at(boxD(L, 74, 1.2, side), (x0 + x1) / 2, 0, -38, gC); r.castShadow = false;
+  }
+  var seeThru = [];
+  belt(-250, 352); belt(367, XEND);
+  var bedM = mat(0xeef1f1, { roughness: 0.5, transparent: true }); seeThru.push(bedM);
+  at(boxD(560, 72, 14, bedM), 60, 0, -8.4, gC); at(boxD(600, 72, 14, bedM), 675, 0, -8.4, gC);
+  [[-250, 19], [XEND, 19], [345, 7], [374, 7]].forEach(function (p) { at(cylY(p[1], 78, metal(0xb9c0c8)), p[0], 0, -p[1] - 0.2, gC); at(cylY(p[1] * 0.35, 168, steel), p[0], 0, -p[1] - 0.2, gC); });
+  profH.transparent = true; seeThru.push(profH);
+  [-84, 84].forEach(function (y) { at(boxD(1330, 20, 40, profH), 375, y, -52, gC); });
+  [-180, 150, 480, 640, 950].forEach(function (x) { at(boxD(20, 150, 20, profV), x, 0, -62, gC); });
+  [-190, 590, 940].forEach(function (x) { [-84, 84].forEach(function (y) { at(boxD(40, 40, 728, profV), x, y, -436, gC); at(cylZ(24, 14, dark), x, y, -809, gC); }); at(boxD(34, 130, 34, profH), x, 0, -620, gC); });
+  [-84, 84].forEach(function (y) { at(boxD(1130, 34, 34, profH), 375, y, -700, gC); });
+  // motorreductor y encoder
+  at(boxD(70, 60, 60, metal(0x7d8792, { roughness: 0.5 })), XEND, -135, -24, gC); at(cylY(30, 90, mat(0x35536f, { roughness: 0.45, metalness: 0.3 })), XEND, -205, -24, gC);
+  at(cylY(19, 32, metal(0x31363d, { roughness: 0.4 })), -250, -108, -19, gC); cable([V(-250, -124, -19), V(-240, -150, -50), V(-200, -130, -90), V(-120, -100, -84)], gC);
+  label('cinta', 'cinta', 'Encoder', 'Encoder: 0,1 mm por pulso', V(-250, -130, 14));
+  // armario eléctrico con pantalla y baliza
+  var gCab = new THREE.Group(); at(gCab, 620, -470, -820, gC); var cabM = mat(0xd9dde0, { roughness: 0.5, metalness: 0.2 });
+  at(boxD(360, 190, 900, cabM), 0, 0, 470, gCab); at(boxD(340, 4, 870, mat(0xe6e9eb, { roughness: 0.45, metalness: 0.2 })), 0, 97, 470, gCab);
+  var hmi = (function () { var c = cv(320, 200), x = c.getContext('2d'), t; x.fillStyle = '#1F3864'; x.fillRect(0, 0, 320, 200); t = tex(c); return { c: c, x: x, t: t }; })();
+  at(new THREE.Mesh(new THREE.BoxGeometry(170, 110, 4), [dark, dark, dark, dark, new THREE.MeshBasicMaterial({ map: hmi.t, toneMapped: false }), dark]), 0, 101, 760, gCab);
+  var lampM = {}; [['g', 0x1fae54, 934], ['a', 0xe09b1a, 956], ['r', 0xd42a2a, 978]].forEach(function (l) { var m = new THREE.MeshStandardMaterial({ color: l[1], emissive: l[1], emissiveIntensity: 0.1, roughness: 0.25 }); lampM[l[0]] = m; at(cylZ(16, 21, m), 130, 0, l[2], gCab); });
+  at(cylZ(17, 5, dark), 130, 0, 922, gCab);
 
-  // --- guías (112 mm entre caras; terminan en X 210)
+  // --- guías
   var gG = layer('guias', 'Guías laterales');
-  [-58, 58].forEach(function (y) { var g = boxD(450, 4, 16, mat(0xfacc15)); g.position.copy(V(-15, y, 12)); gG.add(g); });
-  label('guias', 'Guías (terminan en X = 210)', V(200, 58, 35));
+  [-58, 58].forEach(function (y) { var s = y > 0 ? 1 : -1; at(boxD(440, 4, 12, mat(0xf2f3ee, { roughness: 0.35 })), -10, y, 12, gG); at(boxD(440, 5, 8, steel), -10, y + s * 4, 12, gG); [-180, -20, 170].forEach(function (x) { var r = at(cylY(4, 30, steel), x, y + s * 18, 12, gG); r.castShadow = false; at(boxD(14, 14, 50, dark), x, s * 88, -6, gG); }); });
 
-  // --- disparo E3FA-TP11 (X 0, Z 12,5, Y ±110)
+  // soporte tipo pórtico: poste en el lado -Y y brazo hasta (y, z)
+  function arm(parent, X, y, z, h) { at(boxD(20, 20, h + 32, profV), X, -110, (h - 32) / 2 - 0, parent); at(boxD(20, Math.abs(y + 110) + 10, 20, profV.clone()), X, (y - 110) / 2, z, parent); at(boxD(30, 34, 8, dark), X, -110, -34, parent); }
+
+  // --- disparo
   var gT = layer('trig', 'Disparo');
-  var em = mkE3FA(COL.trig); em.rotation.x = -Math.PI / 2; em.position.copy(V(0, -110, 12.5)); gT.add(em);
-  var rc = mkE3FA(COL.trig); rc.rotation.x = Math.PI / 2; rc.position.copy(V(0, 110, 12.5)); gT.add(rc);
-  gT.add(beam(V(0, -110, 12.5), V(0, 110, 12.5), 0xef4444, 0.8, 0.7));
-  led('trig', V(0, -160, 12.5));
-  label('trig', '<b>Disparo</b> · E3FA-TP11 (X 0, Z 12,5)', V(0, -150, 50));
+  [[-1, false], [1, true]].forEach(function (p) { var e = mkBarrel('trig', p[1]); e.rotation.x = -p[0] * Math.PI / 2; at(e, 0, p[0] * 110, 12.5, gT); at(boxD(26, 6, 74, steel), 0, p[0] * 122, -12, gT); cable([V(0, p[0] * 162, 12), V(6, p[0] * 178, -10), V(20, p[0] * 150, -60), V(60, p[0] * 100, -78)], gT); });
+  gT.add(beam(V(0, -110, 12.5), V(0, 110, 12.5), 0xff3b30, 0.9, 0.6));
+  label('trig', 'trig', 'Disparo', '<b>Disparo</b> · barrera E3FA-TP11 · X 0', V(0, 118, 38));
 
-  // --- R1 + R6: 2 inductivos M18 no apantallados enrasados bajo la banda (X 60, Y ±48, cara Z −1,2)
-  var gR1 = layer('r1', 'R1 + R6 inductivos');
-  [-48, 48].forEach(function (y) {
-    var s = mkInductive(COL.r1, 60, 9); s.rotation.x = Math.PI; s.position.copy(V(60, y, -1.2)); gR1.add(s);
-    var f = cylZ(13, 5, glow(COL.r1, 0.3)); f.position.copy(V(60, y, 1.5)); gR1.add(f);
-    led('r1', V(60, y, -78));
+  // --- R1 + R6 (junto a la banda estrecha, cara a Z -0,5)
+  var gR1 = layer('r1', 'R1 + R6 · Lata y largo');
+  [[60, -48], [135, 48]].forEach(function (p, i) {
+    var s = mkInductive('r1', 46, 9); s.rotation.x = Math.PI; at(s, p[0], p[1], -0.5, gR1); var br = at(boxD(40, 34, 6, white), p[0], p[1] + (p[1] > 0 ? 14 : -14), -36, gR1); br.receiveShadow = true;
+    var f = new THREE.Mesh(new THREE.SphereGeometry(13, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), glow(COL.r1, 0.22)); f.scale.y = 0.55; at(f, p[0], p[1], -0.4, gR1);
+    label('r1', 'r1', i ? 'R1+R6 (B2)' : 'R1+R6 (B1)', '<b>' + (i ? 'B2' : 'B1') + '</b> · E2B-M18KN16 · X ' + p[0] + ', Y ' + (i ? '+48' : '−48'), V(p[0], p[1] * 1.7, i ? -30 : 44));
   });
-  label('r1', '<b>R1+R6</b> · 2× E2B-M18KN16 (X 60, Y ±48)', V(60, -48, -95));
 
-  // --- R7: inductivo M30 no apantallado sobre el estuche (X 180, cara Z 27 → 2 mm de aire)
-  var gR7 = layer('r7', 'R7 inductivo tapa');
-  var s7 = mkInductive(COL.r7, 70, 15); s7.position.copy(V(180, 0, 27)); gR7.add(s7);
-  var f7 = cylZ(19, 4, glow(COL.r7, 0.3)); f7.position.copy(V(180, 0, 26)); gR7.add(f7);
-  var br7 = boxD(36, 120, 10, mat(0xf1f5f9)); br7.position.copy(V(180, -60, 75)); gR7.add(br7);
-  led('r7', V(180, 0, 118));
-  label('r7', '<b>R7</b> · E2B-M30KN20 (X 180, Z 27)', V(180, 0, 140));
-
-  // --- R2: láseres laterales a 45 mm de cada extremo (Y ±100, Z 7), inclinados 10°
-  var gR2 = layer('r2', 'R2 láseres solapas');
-  var tilt = 10 * Math.PI / 180;
+  // --- R2
+  var gR2 = layer('r2', 'R2 · Solapas'), tilt = 10 * Math.PI / 180;
   [[1, 240], [-1, 250]].forEach(function (p) {
-    var s = p[0], xHit = p[1];
-    var xs = xHit + 45 * Math.tan(tilt);
-    var o = new THREE.Group(); o.position.copy(V(xs, s * 100, 7));
-    var dir = new THREE.Vector3().subVectors(V(xHit, s * 55, 7), o.position).normalize();
-    o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-    o.add(mkLaser()); gR2.add(o);
-    gR2.add(beam(V(xs, s * 100, 7), V(xHit, s * 55, 7), 0xef4444, 0.6, 0.9));
-    led('r2', V(xs, s * 125, 40));
+    var s = p[0], xh = p[1], xs = xh + 45 * Math.tan(tilt), o = mkLaser('r2'); at(o, xs, s * 100, 7, gR2);
+    o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(V(xh, s * 55, 7), V(xs, s * 100, 7)).normalize()); o.rotateY(Math.PI / 2);
+    gR2.add(beam(V(xs, s * 100, 7), V(xh, s * 55, 7), 0xff3b30, 0.8, 0.85)); at(boxD(22, 44, 6, steel), xs + 2, s * 114, -18, gR2); at(boxD(16, 6, 40, steel), xs + 2, s * 96, -36, gR2);
+    cable([V(xs + 14, s * 138, 7), V(xs + 26, s * 160, -10), V(xs + 40, s * 130, -70), V(xs + 70, s * 100, -78)], gR2);
+    label('r2', 'r2', s > 0 ? 'R2' : 'R2 (−Y)', '<b>R2</b> · láser E3AS-HL150 · X ' + xh + ', Z 7', V(xs, s * 124, 42));
   });
-  label('r2', '<b>R2</b> · E3AS-HL150 Y+ (X 240, Z 7)', V(248, 125, 55));
-  label('r2', '<b>R2</b> · E3AS-HL150 Y− (X 250, Z 7)', V(258, -125, 55));
 
-  // --- R3: fibra de color (punto X 300, Y +40, Z 25; cabeza a Z 35, 15°)
-  var gR3 = layer('r3', 'R3 color');
-  var spot = V(300, 40, 25);
-  var tip = V(300 - 10 * Math.tan(15 * Math.PI / 180), 40, 35);
-  var fh = mkFiberHead(); fh.position.copy(tip);
-  fh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3().subVectors(spot, tip).normalize());
-  gR3.add(fh);
-  gR3.add(beam(tip, spot, 0xffffff, 0.9, 0.9));
-  var amp = boxD(32, 10, 30, mat(0x1f2937)); amp.position.copy(V(330, 130, 105)); gR3.add(amp);
-  var disp = boxD(20, 10.2, 8, new THREE.MeshStandardMaterial({ color: 0x14532d, emissive: 0x22c55e, emissiveIntensity: 0.5 })); disp.position.copy(V(330, 130, 115)); gR3.add(disp);
-  var curve = new THREE.CatmullRomCurve3([tip.clone().add(new THREE.Vector3(-3, 20, 0)), V(305, 60, 85), V(320, 110, 115), V(330, 125, 107)]);
-  gR3.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 30, 1.1, 6), mat(0x111827)));
-  led('r3', V(330, 130, 130));
-  label('r3', '<b>R3</b> · E3X-DAC21-S + fibra (X 300)', V(330, 130, 155));
+  // --- R3
+  var gR3 = layer('r3', 'R3 · Cliente'), spot = V(300, -50, 25), tip = V(300 - 10 * Math.tan(15 * Math.PI / 180), -50, 35);
+  (function () { var h = mkColor(); h.position.copy(tip); h.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3().subVectors(spot, tip).normalize()); gR3.add(h); gR3.add(beam(tip, spot, 0xffffff, 2, 0.75)); arm(gR3, 281, -76, 64, 80); cable([V(281, -58, 98), V(278, -80, 118), V(280, -122, 96), V(282, -126, -40)], gR3); label('r3', 'r3', 'R3', '<b>R3</b> · sensor de color E3S-DCP21 · X 300, Y −50', V(284, -50, 108)); })();
 
-  // --- R5: lector de códigos bajo el hueco de transferencia (EAN en la base, Y −50…−16)
-  var gR5 = layer('r5', 'R5 lector EAN');
-  var rd = mkReader(); rd.rotation.x = Math.PI; rd.rotation.z = 0.26; rd.position.copy(V(375, -33, -95)); gR5.add(rd);
-  var fovM = new THREE.LineBasicMaterial({ color: COL.r5, transparent: true, opacity: 0.9 });
-  [[352, -58], [367, -58], [367, -8], [352, -8]].forEach(function (c) {
-    gR5.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(372, -33, -78), V(c[0], c[1], -0.5)]), fovM));
-  });
-  gR5.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(352, -58, -0.5), V(367, -58, -0.5), V(367, -8, -0.5), V(352, -8, -0.5)]), fovM));
-  led('r5', V(375, -33, -125));
-  label('r5', '<b>R5</b> · lector EAN bajo el hueco (X 360, Y −33)', V(375, -33, -140));
+  // --- R5 (ampliación a 50 formatos)
+  var gR5 = layer('r5', 'R5 · Lector (50 formatos)');
+  (function () { var r = mkReader(); at(r, 374, -33, -84, gR5); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(V(360, -33, 0), V(374, -33, -84)).normalize());
+    var m = new THREE.LineBasicMaterial({ color: 0xff5a4d, transparent: true, opacity: 0.8 }), q = [[352, -58], [367, -58], [367, -8], [352, -8]]; q.forEach(function (c) { gR5.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(374, -33, -83), V(c[0], c[1], 0)]), m)); }); gR5.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q.map(function (c) { return V(c[0], c[1], 0); })), m));
+    at(boxD(52, 60, 5, steel), 380, -44, -118, gR5); at(boxD(20, 20, 90, profV), 380, -84, -114, gR5); label('r5', 'r5', 'R5', '<b>R5</b> · lector V430-F bajo el hueco · X 360', V(410, -40, -96)); })();
 
-  // --- R8: opción F + B (láser de altura) y opción A (marca de contraste en la solapa con el lote)
-  var gR8 = layer('r8', 'R8 opciones');
-  var l8 = mkLaser(); l8.rotation.x = Math.PI; l8.position.copy(V(420, 0, 60)); gR8.add(l8);
-  gR8.add(beam(V(420, 0, 60), V(420, 0, 25), 0xef4444, 0.6, 0.9));
-  label('r8', '<b>R8-F+B</b> · láser de altura (X 420)', V(420, 0, 100));
-  var ca = mkE3FA(COL.r8); ca.rotation.x = Math.PI / 2; ca.position.copy(V(440, 95, 9)); gR8.add(ca);
-  gR8.add(beam(V(440, 95, 9), V(440, 55.6, 9), 0xfbbf24, 0.6, 0.9));
-  label('r8', '<b>R8-A</b> · contraste lote (X 440) · <span style="color:#d00000">P12</span>', V(440, 120, 40));
+  // --- R8
+  var gR8 = layer('r8', 'R8 · Altura');
+  (function () { var l = mkLaser('r8'); l.rotation.x = Math.PI; at(l, 410, 0, 60, gR8); gR8.add(beam(V(410, 0, 60), V(410, 0, 25), 0xff3b30, 0.9, 0.85)); arm(gR8, 410, -20, 84, 98); cable([V(410, 14, 98), V(408, -10, 122), V(408, -90, 116), V(412, -126, -40)], gR8); label('r8', 'r8', 'R8', '<b>R8</b> · láser de altura E3AS-HL150 · X 410', V(410, 0, 124)); })();
 
-  // --- Rechazo: soplador, tolva, contenedor y confirmación
-  var gRej = layer('rej', 'Rechazo');
-  var noz = cylY(4, 30, metal(0x6b7280)); noz.position.copy(V(700, -95, 12.5)); gRej.add(noz);
-  var man = boxD(30, 20, 30, mat(0x374151)); man.position.copy(V(700, -120, 12.5)); gRej.add(man);
-  var puff = new THREE.Mesh(new THREE.SphereGeometry(12, 16, 12), glow(0xffffff, 0)); puff.position.copy(V(700, -72, 12.5)); gRej.add(puff);
-  var chuteM = mat(0xcbd5e1, { metalness: 0.5, roughness: 0.4, side: THREE.DoubleSide });
-  var chute = mesh(new THREE.PlaneGeometry(130, 80), chuteM); chute.position.copy(V(700, 112, -30)); chute.rotation.x = -Math.PI / 2; chute.rotateX(-0.75); gRej.add(chute);
-  var binM = mat(0xfca5a5, { roughness: 0.7, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
-  var binG = new THREE.Group(); binG.position.copy(V(700, 190, -150));
-  [[130, 4, 110, 0, -55, 0], [130, 4, 110, 0, 55, 0], [4, 110, 110, -65, 0, 0], [4, 110, 110, 65, 0, 0], [130, 110, 4, 0, 0, -55]].forEach(function (w) { var b = boxD(w[0], w[1], w[2], binM); b.position.copy(V(w[3], w[4], w[5])); binG.add(b); });
-  gRej.add(binG);
-  led('rej', V(700, -150, 12.5));
-  label('rej', '<b>Rechazo</b> · soplador (X 700) · <span style="color:#d00000">P15</span>', V(700, -150, 45));
-  label('rej', 'Contenedor NOK', V(700, 190, -80));
-  var ce = mkE3FA(COL.trig); ce.rotation.x = -Math.PI / 2; ce.position.copy(V(780, -110, 12.5)); gRej.add(ce);
-  var cr = mkE3FA(COL.trig); cr.rotation.x = Math.PI / 2; cr.position.copy(V(780, 110, 12.5)); gRej.add(cr);
-  gRej.add(beam(V(780, -110, 12.5), V(780, 110, 12.5), 0xef4444, 0.6, 0.5));
-  led('rej', V(780, -160, 12.5));
-  label('rej', 'Confirmación (X 780)', V(780, -150, 45));
+  // --- R7
+  var gR7 = layer('r7', 'R7 · Tapa');
+  (function () { var s = mkInductive('r7', 64, 15); at(s, 485, 0, 27, gR7); at(boxD(44, 60, 12, white), 485, -14, 78, gR7); at(boxD(24, 90, 12, white), 485, -76, 78, gR7); at(boxD(24, 14, 130, white), 485, -116, 20, gR7); var f = new THREE.Mesh(new THREE.SphereGeometry(19, 28, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), glow(COL.r7, 0.22)); f.scale.y = 0.5; at(f, 485, 0, 27, gR7); cable([V(485, 0, 116), V(487, -10, 140), V(488, -100, 120), V(490, -128, -40)], gR7); label('r7', 'r7', 'R7', '<b>R7</b> · inductivo M30 E2B-M30LN30 · X 485', V(485, 0, 144)); })();
 
-  // --- cotas X
-  var gK = layer('cotas', 'Cotas X');
-  [0, 60, 180, 240, 300, 360, 420, 700].forEach(function (x) {
-    var t = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 20), new THREE.MeshBasicMaterial({ color: 0x111827 })); t.position.copy(V(x, -88, 0.5)); gK.add(t);
-    label('cotas', 'X = ' + x, V(x, -100, 2));
-  });
+  // --- rechazo: dos salidas y confirmación
+  var gRej = layer('rej', 'Rechazo'), puffs = {};
+  function outlet(k, X, c, t) {
+    var n = at(cylY(4, 34, steel), X, -84, 12.5, gRej); at(boxD(34, 24, 34, dark), X, -112, 12.5, gRej); at(boxD(12, 12, 60, steel), X, -112, -28, gRej);
+    cable([V(X, -124, 14), V(X + 8, -160, 0), V(X + 10, -150, -60), V(X + 20, -98, -78)], gRej, 0x2a62b8);
+    var pf = new THREE.Mesh(new THREE.ConeGeometry(16, 60, 20, 1, true), glow(0xffffff, 0)); pf.rotation.x = -Math.PI / 2; at(pf, X, -42, 12.5, gRej); puffs[k] = { m: pf, t: -1e9 };
+    var pl = mesh(new THREE.PlaneGeometry(104, 118), metal(0xc3c9cf, { side: THREE.DoubleSide, roughness: 0.4 })); pl.rotation.x = -Math.PI / 2 + 0.72; at(pl, X, 140, -52, gRej);
+    [-52, 52].forEach(function (d) { var sd = at(boxD(1.5, 118, 22, metal(0xb5bcc3)), X + d, 140, -44, gRej); sd.rotation.x = 0.72; });
+    var bm = mat(c, { roughness: 0.55, transparent: true, opacity: 0.93, side: THREE.DoubleSide }), b = new THREE.Group(); at(b, X, 262, -190, gRej);
+    [[114, 3, 150, 0, -72, 0], [114, 3, 110, 0, 72, -20], [3, 144, 130, -57, 0, -10], [3, 144, 130, 57, 0, -10], [114, 144, 4, 0, 0, -75]].forEach(function (w) { at(boxD(w[0], w[1], w[2], bm), w[3], w[4], w[5], b); });
+    at(boxD(100, 120, 552, profV), X, 262, -544, gRej).scale.set(0.3, 1, 0.3); at(boxD(120, 150, 8, steel), X, 262, -270, gRej);
+    label('rej', 'rej', t, '<b>' + t + '</b> · soplador en X ' + X, V(X, 300, -96)); led('rej', gRej, V(X, -112, 33));
+  }
+  outlet('rec', XR, 0xe0a63a, 'Recuperable'); outlet('des', XD, 0xc23b3b, 'Desecho');
+  [-1, 1].forEach(function (s) { if (s > 0) { var e = mkBarrel('trig', true); e.rotation.x = -Math.PI / 2; at(e, XC, 110, 12.5, gRej); } else { at(cylY(20, 6, mat(0xd8262c, { roughness: 0.25, metalness: 0.3 })), XC, -112, 12.5, gRej); } at(boxD(26, 6, 74, steel), XC, s * 122, -12, gRej); });
+  gRej.add(beam(V(XC, -110, 12.5), V(XC, 110, 12.5), 0xff3b30, 0.8, 0.4)); label('rej', 'trig', 'Confirmación', '<b>Confirmación</b> · ningún NOK pasa · X ' + XC, V(XC, 118, 40));
+
+  // --- cotas
+  var gK = layer('cotas', 'Cotas en X'); G.cotas.on = false; gK.visible = false;
+  [0, 60, 135, 240, 300, 360, 410, 485, XR, XD, XC].forEach(function (x) { at(boxD(1.4, 30, 0.6, new THREE.MeshBasicMaterial({ color: 0x1f3864 })), x, 100, -30, gK); label('cotas', 'cotas', 'X ' + x, null, V(x, 124, -30), null, 'dim'); });
+  at(boxD(900, 1.2, 0.6, new THREE.MeshBasicMaterial({ color: 0x1f3864 })), 450, 100, -30, gK);
+
+  // clic en un sensor -> su explicación
+  Object.keys(G).forEach(function (k) { G[k].g.traverse(function (o) { o.userData.key = k; }); });
 
   /* =====================================================================
-     VISTA EXPLOSIONADA (todos los sensores referidos a un único estuche)
+     VISTA EXPLOSIONADA
      ===================================================================== */
-  var EX0 = V(1500, 0, 0);
-  var gE = layer('explode', 'Vista explosionada'); gE.position.copy(EX0); gE.visible = false; G.explode.on = false;
-  var parts = [];
-  function part(obj, base, off) { obj.position.copy(base); gE.add(obj); parts.push({ o: obj, b: base.clone(), d: off }); return obj; }
-  rigBuilding = true;
-  (function buildRig() {
-    var T = TEX.CLI_A;
-    var shellMats = [texMat(T.side), texMat(T.side), texMat(T.top), texMat(T.base), mat(0xead6b4), mat(0xead6b4)];
-    shellMats.forEach(function (m) { m.transparent = true; m.opacity = 0.6; });
-    var shell = new THREE.Mesh(new THREE.BoxGeometry(EST.x, EST.z, EST.y), shellMats);
-    var sh = new THREE.Group(); sh.add(shell); shell.position.y = EST.z / 2;
-    part(sh, V(0, 0, 0), V(0, 0, 70));
-    label('explode', 'Estuche 110 × 65 × 25 (cartón 0,5)', new THREE.Vector3(0, 34, 0), sh);
-    var can = new THREE.Group(); var cb = mesh(new THREE.BoxGeometry(LATA.x, LATA.z, LATA.y), metal(0xc3ccd6)); cb.position.y = LATA.z / 2; can.add(cb);
-    part(can, V(0, 0, 0.5), V(0, 0, 0)); label('explode', 'Lata 106 × 63 × 24 (fondo y tapa hundidos 3 mm)', new THREE.Vector3(0, 4, 72), can);
-    var lid = new THREE.Group(); var lm = mesh(new THREE.BoxGeometry(LATA.x - 3, 0.6, LATA.y - 3), metal(0xe2e8f0)); lid.add(lm);
-    var rg = mesh(new THREE.TorusGeometry(8, 1.6, 8, 20), metal(0xaab4bf)); rg.rotation.x = Math.PI / 2; rg.scale.set(1, 1.9, 1); rg.position.set(0, 0.6, -30); lid.add(rg);
-    part(lid, V(0, 0, 24.8), V(0, 0, 32)); label('explode', 'Tapa abre fácil (anilla)', new THREE.Vector3(0, 6, 0), lid);
-    [1, -1].forEach(function (s) {
-      var f = new THREE.Mesh(new THREE.BoxGeometry(63, 23, 0.6), [mat(0xead6b4), mat(0xead6b4), mat(0xead6b4), mat(0xead6b4), texMat(s > 0 ? T.flap : T.flapPlain), texMat(T.flapPlain)]);
-      var fg = new THREE.Group(); fg.add(f); f.position.y = -11.5;
-      part(fg, V(0, s * 55.35, 25), V(0, s * 45, 0)); label('explode', s > 0 ? 'Solapa Y+ (lote impreso)' : 'Solapa Y−', new THREE.Vector3(0, 6, 0), fg);
-    });
-    [-48, 48].forEach(function (y, i) { var s = mkInductive(COL.r1, 60, 9); s.rotation.x = Math.PI; part(s, V(0, y, -1.2), V(0, 0, -80)); if (i === 0) label('r1', 'R1+R6 · E2B-M18KN16 ×2', new THREE.Vector3(0, 75, 0), s); });
-    var t7 = mkInductive(COL.r7, 70, 15); part(t7, V(0, 0, 27), V(0, 0, 150)); label('r7', 'R7 · E2B-M30KN20', new THREE.Vector3(0, 85, 0), t7);
-    [1, -1].forEach(function (s) { var o = new THREE.Group(); o.add(mkLaser()); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -s)); part(o, V(0, s * 100, 7), V(0, s * 55, 0)); label('r2', 'R2 · E3AS-HL150 ' + (s > 0 ? 'Y+' : 'Y−'), new THREE.Vector3(0, -30, 0), o); });
-    var fhx = mkFiberHead(); fhx.rotation.z = 0.26; part(fhx, V(19.8, 40, 35), V(0, 0, 110)); label('r3', 'R3 · fibra color', new THREE.Vector3(0, 30, 0), fhx);
-    var rx = mkReader(); rx.rotation.x = Math.PI; part(rx, V(0, -33, -40), V(0, -70, -170)); label('r5', 'R5 · lector EAN (desde abajo)', new THREE.Vector3(70, 0, 0), rx);
-    [-1, 1].forEach(function (s, i) { var e = mkE3FA(COL.trig); e.rotation.x = s * Math.PI / 2; part(e, V(-32.5, s * 110, 12.5), V(-60, s * 40, 0)); if (i === 0) label('trig', 'Disparo · E3FA-TP11', new THREE.Vector3(0, 0, 0), e); });
+  var gE = layer('explode', 'Explosionada', scene), parts = [], exT = 0, exTo = 0; gE.position.copy(V(400, 0, -60)); gE.visible = false;
+  function part(o, base, off, txt, ck, lp) { gE.add(o); parts.push({ o: o, b: base, d: off }); if (txt) label('explode', ck || 'explode', txt, null, lp || new THREE.Vector3(0, 6, 0), o); }
+  (function () {
+    var A = ART.CLI_A, sh = new THREE.Group(), sm = mesh(gBody, [A.side, A.side, A.top, A.base, kraft, kraft].map(function (m) { var c = m.clone(); c.transparent = true; c.opacity = 0.92; return c; })); sm.position.y = 12.5; sh.add(sm);
+    part(sh, V(0, 0, 0), V(0, 0, 92), 'Estuche 110 × 65 × 25 mm', null, new THREE.Vector3(-40, 14, -58));
+    var bc = mkCan('nolid'); bc.traverse(function (o) { o.visible = true; }); part(bc, V(0, 0, 0.5), V(0, 0, 0), 'Lata de aluminio 106 × 63 × 24 mm', null, new THREE.Vector3(-40, 8, -58));
+    var ld = new THREE.Group(); ld.add(prism(63, 106, 15, 0, 3, alu, 1.2)); ld.add(prism(59, 102, 13, 0, 0.4, aluLid)); var rg = mesh(new THREE.TorusGeometry(8, 1.1, 10, 30), alu); rg.rotation.x = Math.PI / 2; rg.scale.set(1, 1.75, 0.7); rg.position.set(0, 1.6, -32); ld.add(rg); part(ld, V(0, 0, 21), V(0, 0, 32), 'Tapa abre fácil', null, new THREE.Vector3(-40, 2, -58));
+    [1, -1].forEach(function (s) { var g = new THREE.Group(), f = mesh(gFlap, [kraft, kraft, kraft, kraft, s > 0 ? A.lot : kraft, s > 0 ? kraft : A.flap]); f.position.y = -11.5; g.add(f); part(g, V(0, s * 55.4, 25), V(0, s * 34, 92), s > 0 ? 'Solapa con el lote' : null, null, new THREE.Vector3(30, -30, 6)); });
+    [-48, 48].forEach(function (y, i) { var s = mkInductive('r1', 46, 9); s.rotation.x = Math.PI; part(s, V(0, y, -0.5), V(0, 0, -52), i ? '<b>R1+R6</b> · 2 inductivos M18' : null, 'r1', new THREE.Vector3(0, 60, 0)); });
+    var t7 = mkInductive('r7', 64, 15); part(t7, V(0, 0, 27), V(0, 0, 134), '<b>R7</b> · inductivo M30', 'r7', new THREE.Vector3(0, 96, 0));
+    var l8 = mkLaser('r8'); l8.rotation.x = Math.PI; part(l8, V(40, 0, 60), V(70, 0, 118), '<b>R8</b> · láser de altura', 'r8', new THREE.Vector3(0, -44, 0));
+    [1, -1].forEach(function (s) { var o = mkLaser('r2'); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -s)); part(o, V(0, s * 100, 7), V(0, s * 52, 0), s > 0 ? '<b>R2</b> · láser de solapa' : null, 'r2', new THREE.Vector3(0, -40, 0)); });
+    var c3 = mkColor(); c3.rotation.z = 0.26; part(c3, V(15.8, -50, 35), V(-30, -60, 124), '<b>R3</b> · sensor de color', 'r3', new THREE.Vector3(0, 66, 0));
+    var r5 = mkReader(); part(r5, V(-18, -33, -60), V(-10, -10, -118), '<b>R5</b> · lector (50 formatos)', 'r5', new THREE.Vector3(0, -34, 0));
+    [-1, 1].forEach(function (s, i) { var e = mkBarrel('trig', !!i); e.rotation.x = -s * Math.PI / 2; part(e, V(-32.5, s * 110, 12.5), V(-110, s * 40, 0), i ? '<b>Disparo</b> · barrera' : null, 'trig', new THREE.Vector3(0, -20, 14)); });
   })();
-  rigBuilding = false;
-  var exT = 0, exTarget = 0;
-  function updateExplode(dt) {
-    exT += (exTarget - exT) * Math.min(1, dt * 3.5);
-    parts.forEach(function (p) { p.o.position.copy(p.b).addScaledVector(p.d, exT); });
-  }
+  function updateExplode(dt) { exT += (exTo - exT) * Math.min(1, dt * 3); parts.forEach(function (p) { p.o.position.copy(p.b).addScaledVector(p.d, exT); }); }
 
   /* =====================================================================
      SIMULACIÓN
      ===================================================================== */
-  var speed = 0.3;          // m/s reales de la cinta
-  var timeScale = 0.35;     // cámara lenta
-  var playing = true;
-  var order = 'CLI_A';
-  var pendingDef = null;
-  var randomDef = false;
-  var items = [];
-  var gItems = new THREE.Group(); scene.add(gItems);
-  var DEF_TXT = { sin_lata: 'SIN_LATA', lata_corta: 'LATA_CORTA', sin_tapa: 'SIN_TAPA', solapa: 'SOLAPA_LEVANTADA', cliente: 'CLIENTE_ERRONEO' };
-  var counters = { total: 0, ok: 0, SIN_LATA: 0, LATA_CORTA: 0, SIN_TAPA: 0, SOLAPA_LEVANTADA: 0, CLIENTE_ERRONEO: 0 };
-  var SPAWN_X = -230;
-
-  function spawn(x, pre) {
-    var def = null;
-    if (!pre) {
-      if (pendingDef) { def = pendingDef; pendingDef = null; markDefBtn(null); }
-      else if (randomDef && Math.random() < 0.15) { var k = Object.keys(DEF_TXT); def = k[Math.floor(Math.random() * k.length)]; }
-    }
-    var client = def === 'cliente' ? (order === 'CLI_A' ? 'CLI_B' : 'CLI_A') : order;
-    var g = makeEstuche({ client: client, can: def === 'sin_lata' ? 'none' : (def === 'lata_corta' ? 'short' : 'ok'), lid: def !== 'sin_tapa', flap: def === 'solapa' });
-    g.position.copy(V(x, 0, 0));
-    gItems.add(g);
-    items.push({ g: g, x: x, def: def, client: client, defs: [], rej: false, s: 0, done: {}, counted: false });
-  }
-  function STATIONS_PASSED(it) { STATIONS.forEach(function (st) { if (it.x >= st.cx) it.done[st.key] = true; }); if (it.x >= 732.5) { it.done.rej = true; it.counted = true; } }
-
-  var STATIONS = [
-    { key: 'trig', cx: -32.5, f: function () { return { ok: true }; } },
-    { key: 'r1', cx: 60, f: function (it) { if (it.def === 'sin_lata') return { ok: false, d: 'SIN_LATA' }; if (it.def === 'lata_corta') return { ok: false, d: 'LATA_CORTA' }; return { ok: true }; } },
-    { key: 'r7', cx: 180, f: function (it) { if (it.def === 'sin_lata' || it.def === 'lata_corta') return null; return it.def === 'sin_tapa' ? { ok: false, d: 'SIN_TAPA' } : { ok: true }; } },
-    { key: 'r2', cx: 240, f: function (it) { return it.def === 'solapa' ? { ok: false, d: 'SOLAPA_LEVANTADA' } : { ok: true }; } },
-    { key: 'r3', cx: 277.5, f: function (it) { return it.client !== order ? { ok: false, d: 'CLIENTE_ERRONEO' } : { ok: true }; } },
-    { key: 'r5', cx: 360, f: function (it) { return it.client !== order ? { ok: false, d: 'CLIENTE_ERRONEO' } : { ok: true }; } },
-    { key: 'r8', cx: 420, f: function () { return { ok: true }; } }
+  var speed = 0.3, timeScale = 0.35, playing = true, order = 'CLI_A', mode50 = false, pending = null, randomDef = false, slow = 1;
+  var items = [], binned = { rec: [], des: [] }, gI = new THREE.Group(); line.add(gI);
+  var cnt = { total: 0, ok: 0 }; Object.keys(DEF).forEach(function (k) { cnt[k] = 0; });
+  var SPAWN = -215, follow = null;
+  var ST = [
+    { k: 'trig', x: -32.5, n: 'Disparo' }, { k: 'r1', x: 135, n: 'R1+R6 Lata' }, { k: 'r2', x: 245, n: 'R2 Solapas' }, { k: 'r3', x: 281.5, n: 'R3 Cliente' },
+    { k: 'r5', x: 360, n: 'R5 Código', opt: true }, { k: 'r8', x: 410, n: 'R8 Altura' }, { k: 'r7', x: 485, n: 'R7 Tapa' }
   ];
-  // relleno inicial para que la línea no aparezca vacía
-  for (var px = SPAWN_X; px < 880; px += 120) spawn(px, true);
-  items.forEach(function (it) { STATIONS_PASSED(it); });
-
+  function check(k, it) { // devuelve la clave del defecto detectado, null si correcto o undefined si no aplica
+    var d = it.def, bad = it.client !== it.order; // cada estuche se compara con la orden que tenía al entrar
+    if (k === 'r1') return d === 'sin_lata' || d === 'lata_corta' ? d : null;
+    if (k === 'r2') return d === 'solapa' ? d : null;
+    if (k === 'r3') return d === 'volcado' ? d : bad ? 'cliente' : null;
+    if (k === 'r5') return d === 'volcado' ? d : bad ? 'cliente' : null;
+    if (k === 'r8') return d === 'abombada' ? d : null;
+    if (k === 'r7') return it.found.length && /sin_lata|lata_corta/.test(it.found[0]) ? undefined : d === 'sin_tapa' ? d : null;
+    return null;
+  }
+  function spawn(x, plain) {
+    var def = null; if (!plain) { if (pending) { def = pending; pending = null; } else if (randomDef && Math.random() < 0.15) { var ks = Object.keys(DEF); def = ks[Math.floor(Math.random() * ks.length)]; } }
+    var client = def === 'cliente' ? (order === 'CLI_A' ? 'CLI_B' : 'CLI_A') : order, g = mkEstuche(client, def); at(g, x, 0, 0, gI);
+    var it = { g: g, x: x, def: def, client: client, order: order, found: [], st: {}, out: null, s: 0 }; items.push(it);
+    if (def && wantFollow) { wantFollow = false; startFollow(it); }
+    return it;
+  }
+  var wantFollow = false;
   function step(dt) {
-    var v = speed * 1000 * timeScale; // mm/s simulados
-    var last = items.length ? items[items.length - 1].x : -1e9;
-    var lastNormal = items.filter(function (i) { return !i.rej; });
-    last = lastNormal.length ? Math.min.apply(null, lastNormal.map(function (i) { return i.x; })) : -1e9;
-    if (last >= SPAWN_X + 120) spawn(SPAWN_X, false);
+    var v = speed * 1000 * timeScale * slow, dx = v * dt; beltTs.forEach(function (t) { t.offset.x -= dx / 120; });
+    var last = Infinity; items.forEach(function (i) { if (!i.out) last = Math.min(last, i.x); }); if (last >= SPAWN + PITCH) spawn(last - PITCH, false);
     for (var i = items.length - 1; i >= 0; i--) {
       var it = items[i];
-      if (it.rej) {
-        it.s += dt * 1.1 * Math.max(timeScale, 0.35);
-        var s = Math.min(it.s, 1);
-        it.g.position.z = s * 190;                         // Y+ (lateral)
-        it.g.position.y = s < 0.35 ? 0 : -((s - 0.35) / 0.65) * 140; // cae a la tolva
-        it.g.rotation.x = s * 0.9;
-        if (it.s > 2.2) { gItems.remove(it.g); items.splice(i, 1); }
-        continue;
-      }
-      var prev = it.x; it.x += v * dt; it.g.position.x = it.x;
-      STATIONS.forEach(function (st) {
-        if (!it.done[st.key] && prev < st.cx && it.x >= st.cx) {
-          it.done[st.key] = true;
-          var r = st.f(it); if (!r) return;
-          flash(st.key, r.ok);
-          if (!r.ok && it.defs.indexOf(r.d) < 0) it.defs.push(r.d);
-        }
+      if (it.out) { fall(it, dt); continue; }
+      var a = it.x; it.x += dx; it.g.position.x = it.x;
+      ST.forEach(function (s) {
+        if (s.opt && !mode50) return;
+        if (a < s.x && it.x >= s.x) { var r = check(s.k, it); if (r === undefined) { it.st[s.k] = 'na'; } else { flash(s.k, !r); it.st[s.k] = r ? 'nok' : 'ok'; if (r && it.found.indexOf(r) < 0) { it.found.push(r); if (it === follow) say('<b>' + s.n + ' detecta el defecto.</b> ' + DEF[r].t, true); } } if (it === follow) strip(it); }
       });
-      if (!it.done.rej && prev < 700 && it.x >= 700) {
-        it.done.rej = true;
-        if (it.defs.length) {
-          it.rej = true; it.s = 0; flash('rej', false); puffT = performance.now();
-          count(it, false);
-        } else count(it, true);
-      }
-      if (prev < 780 && it.x >= 780 && !it.rej) flash('rej', true);
-      if (it.x > 905) { gItems.remove(it.g); items.splice(i, 1); }
+      if (it.found.length) { var o = it.found.some(function (f) { return DEF[f].out === 'des'; }) ? 'des' : 'rec', X = o === 'des' ? XD : XR; if (a < X && it.x >= X) { it.out = o; it.s = 0; puffs[o].t = performance.now(); flash('rej', false); lampT = performance.now(); done(it, false); if (it === follow) say('<b>Rechazado.</b> El soplador lo saca por la salida «' + (o === 'des' ? 'desecho' : 'recuperable') + '»: ' + (o === 'des' ? 'la lata no es válida.' : 'el producto se puede aprovechar.'), true); } }
+      else if (a < XC && it.x >= XC) { done(it, true); flash('trig', true); }
+      if (it.x > XEND + 25) { gI.remove(it.g); items.splice(i, 1); }
     }
   }
-  var puffT = -1e9;
-  function updatePuff() {
-    var a = (performance.now() - puffT) / 350;
-    if (a < 1) { puff.material.opacity = 0.6 * (1 - a); puff.scale.setScalar(0.6 + a * 2.2); } else puff.material.opacity = 0;
+  function fall(it, dt) { // trayectoria: deslizamiento, rampa y contenedor
+    it.s += dt * Math.max(0.35, timeScale) * 2.6; var s = it.s, g = it.g, n = binned[it.out].length;
+    if (s < 1) { g.position.z = s * 105; }
+    else if (s < 2) { var u = s - 1; g.position.z = 105 + u * 95; g.position.y = -u * u * 92; g.rotation.x = Math.min(0.72, u * 1.6); }
+    else if (s < 2.8) { var w = (s - 2) / 0.8, end = -262 + (n % 4) * 27; g.position.z = 200 + w * 62; g.position.y = -92 + (end + 92) * w * w; g.rotation.x = 0.72 * (1 - w); }
+    else { g.position.z = 262; g.position.y = -262 + (n % 4) * 27; g.rotation.x = 0; items.splice(items.indexOf(it), 1); var b = binned[it.out]; if (b.length % 4 === 0) { b.old && b.old.forEach(function (q) { gI.remove(q); }); b.old = []; } b.length++; b.old.push(g); if (it === follow) endFollow(); }
   }
-
-  /* ---------- contadores y registro ---------- */
-  var elCnt = document.getElementById('counters');
-  var elLog = document.getElementById('log');
-  function count(it, ok) {
-    if (it.counted) return; it.counted = true;
-    counters.total++;
-    if (ok) counters.ok++; else it.defs.forEach(function (d) { counters[d]++; });
-    renderCounters();
-    var li = document.createElement('li');
-    li.innerHTML = ok ? '<span class="okk">OK</span> · ' + (it.client === 'CLI_A' ? 'Cliente A' : 'Cliente B') : '<span class="nok">NOK</span> · ' + it.defs.join(' + ') + ' → rechazo';
-    elLog.insertBefore(li, elLog.firstChild);
-    while (elLog.children.length > 30) elLog.removeChild(elLog.lastChild);
+  function done(it, ok) {
+    cnt.total++; if (ok) cnt.ok++; else it.found.forEach(function (f) { cnt[f]++; }); render();
+    var L = $('log'); if (!L) return; var li = document.createElement('li'); li.innerHTML = ok ? '<span class="okk">OK</span> · ' + (it.client === 'CLI_A' ? 'Cliente A' : 'Cliente B') : '<span class="nok">NOK</span> · ' + it.found.map(function (f) { return DEF[f].bit; }).join(' + ') + ' → ' + (it.out === 'des' ? 'desecho' : 'recuperable');
+    L.insertBefore(li, L.firstChild); while (L.children.length > 30) L.removeChild(L.lastChild);
   }
-  function renderCounters() {
-    var nok = counters.total - counters.ok;
-    var tiles = [['Inspeccionados', counters.total, 'k-navy'], ['Correctos', counters.ok, 'k-ok'], ['Rechazados', nok, 'k-nok'], ['Cadencia', Math.round(speed / 0.12 * 60) + '/min', 'k-blue']];
-    var det = [['Sin lata', counters.SIN_LATA], ['Lata corta', counters.LATA_CORTA], ['Sin tapa', counters.SIN_TAPA], ['Solapa levantada', counters.SOLAPA_LEVANTADA], ['Cliente erróneo', counters.CLIENTE_ERRONEO]];
-    elCnt.innerHTML = tiles.map(function (t) { return '<div class="kpi ' + t[2] + '"><div class="kl">' + t[0] + '</div><div class="kv">' + t[1] + '</div></div>'; }).join('') +
-      '<div class="kdet">' + det.map(function (d) { return '<span>' + d[0] + ' <b>' + d[1] + '</b></span>'; }).join('') + '</div>';
+  function render() {
+    var nok = cnt.total - cnt.ok, el = $('counters');
+    if (el) el.innerHTML = [['Inspeccionados', cnt.total, 'k-navy'], ['Correctos', cnt.ok, 'k-ok'], ['Rechazados', nok, 'k-nok'], ['Cadencia', Math.round(speed / 0.12 * 60) + '/min', 'k-blue']].map(function (t) { return '<div class="kpi ' + t[2] + '"><div class="kl">' + t[0] + '</div><div class="kv">' + t[1] + '</div></div>'; }).join('') + '<div class="kdet">' + Object.keys(DEF).map(function (k) { return '<span>' + DEF[k].n + ' <b>' + cnt[k] + '</b></span>'; }).join('') + '</div>';
+    var x = hmi.x; x.fillStyle = '#1F3864'; x.fillRect(0, 0, 320, 200); x.fillStyle = '#BFD4EC'; x.font = '20px Arial'; x.fillText('Orden: ' + (order === 'CLI_A' ? 'Cliente A' : 'Cliente B'), 18, 36); x.fillStyle = '#5fe08f'; x.font = 'bold 44px Arial'; x.fillText('OK  ' + cnt.ok, 18, 104); x.fillStyle = '#ff8f8f'; x.fillText('NOK ' + nok, 18, 166); hmi.t.needsUpdate = true;
   }
-  renderCounters();
+  var lampT = -1e9;
+  function updateFx() {
+    var now = performance.now(), r = now - lampT < 1400; lampM.r.emissiveIntensity = r ? 1.8 : 0.08; lampM.g.emissiveIntensity = playing && !r ? 1.3 : 0.08; lampM.a.emissiveIntensity = playing ? 0.08 : 1.4;
+    Object.keys(puffs).forEach(function (k) { var a = (now - puffs[k].t) / 380, m = puffs[k].m; m.material.opacity = a < 1 ? 0.55 * (1 - a) : 0; m.scale.set(0.7 + a, 1, 0.7 + a); });
+  }
 
   /* =====================================================================
-     FASES (recorrido guiado)
+     TIRA DE INSPECCIÓN, MENSAJES Y SEGUIMIENTO
      ===================================================================== */
-  var SENSOR_KEYS = ['trig', 'r1', 'r7', 'r2', 'r3', 'r5', 'r8', 'rej'];
+  function div(c) { var d = document.createElement('div'); d.className = c; host.appendChild(d); return d; }
+  var elStrip = div('v3-strip'), elCap = div('v3-cap'); elCap.setAttribute('role', 'status');
+  function strip(it) { elStrip.innerHTML = it ? ST.filter(function (s) { return !s.opt || mode50; }).map(function (s) { var r = it.st[s.k]; return '<span class="v3-chip ' + (r === 'ok' ? 'ok' : r === 'nok' ? 'nok' : '') + '">' + (r === 'ok' ? '✓ ' : r === 'nok' ? '✗ ' : r === 'na' ? '– ' : '') + s.n + '</span>'; }).join('') : ''; }
+  function say(html, bad, btns) { elCap.innerHTML = '<span>' + html + '</span>'; elCap.className = 'v3-cap on' + (bad ? ' nok' : ''); (btns || []).forEach(function (b) { var e = document.createElement('button'); e.textContent = b[0]; e.onclick = b[1]; elCap.appendChild(e); }); }
+  function hush() { elCap.className = 'v3-cap'; }
+  var xrayAuto = false, camOff = V(-150, 330, 235);
+  function startFollow(it) {
+    follow = it; tween = null; mark(it.def); if (DEF[it.def].x && !xray) { xray = true; xrayAuto = true; applyXray(); }
+    strip(it); say('<b>' + DEF[it.def].n + '.</b> Seguimos este estuche por la estación.' + (DEF[it.def].x ? ' El cartón se ve transparente.' : ''), false, [['Salir', function () { endFollow(true); }]]);
+  }
+  function endFollow(cancel) {
+    var d = follow && follow.def; follow = null; slow = 1; mark(null); strip(null); if (xrayAuto) { xray = false; xrayAuto = false; applyXray(); }
+    setPhase(0); if (!cancel && d) say('<b>' + DEF[d].n + ':</b> detectado y apartado. Prueba otro defecto.', false, [['Repetir', function () { provoke(d); }], ['Cerrar', hush]]);
+  }
+  function provoke(d) {
+    var rc = host.getBoundingClientRect(); if (rc.top < -40 || rc.bottom > window.innerHeight + 160) host.scrollIntoView({ block: 'center' });
+    closeWel(); stopTour(); if (follow) { follow = null; strip(null); if (xrayAuto) { xray = false; xrayAuto = false; applyXray(); } }
+    if (exploded) setPhase(0); focusOn(null); if (!playing) togglePlay(); pending = d; wantFollow = true; mark(d); say('<b>' + DEF[d].n + '.</b> Entra en la línea el siguiente estuche…');
+  }
+  function updateFollow(dt) {
+    if (!follow) return; var near = 1; ST.forEach(function (s) { if (s.k === DEF[follow.def].st && Math.abs(follow.x - s.x) < 34) near = 0.3; }); slow += (near - slow) * Math.min(1, dt * 6);
+    var k = Math.min(1, dt * 3.2), z = follow.out ? 60 : 0, t = V(follow.x + 10, z, follow.out ? -40 : 8), asp = Math.max(1, 1.35 / camera.aspect), c = t.clone().addScaledVector(camOff, asp * (follow.out ? 1.5 : 1));
+    controls.target.lerp(t, k); if (!dragging) camera.position.lerp(c, k);
+  }
+  var dragging = false; controls.addEventListener('start', function () { dragging = true; tween = null; }); controls.addEventListener('end', function () { if (follow) camOff.copy(camera.position).sub(controls.target).multiplyScalar(1 / Math.max(1, 1.35 / camera.aspect)); dragging = false; });
+
+  /* =====================================================================
+     FASES Y RECORRIDO
+     ===================================================================== */
   var PHASES = [
-    { n: 'General', cam: [-320, 900, 560], tg: [340, 0, -90], focus: null, txt: '<b>Vista general.</b> Estación única de ≈ 450 mm con las medidas reales de la muestra (estuche 110 × 65 × 25 mm, lata 106 × 63 × 24 mm). Los estuches avanzan en transversal, con un paso de 120 mm a 0,3 m/s (150 est/min). Inyecta un defecto para ver qué sensor lo detecta.' },
-    { n: '1 · Disparo', cam: [-150, 260, 150], tg: [0, 0, 12], focus: ['trig'], txt: '<b>Disparo (X = 0).</b> La barrera E3FA-TP11 cruza la cinta a Z = 12,5 mm (mitad del estuche). El flanco del haz cortado captura la cuenta del encoder (Xc0) y crea el registro del estuche en el PLC.' },
-    { n: '2 · R1+R6', cam: [-60, 330, -190], tg: [60, 0, -10], focus: ['r1'], belt: true, txt: '<b>R1 + R6 (X = 60).</b> Dos inductivos E2B-M18KN16 enrasados bajo la banda, a Y = ±48 mm. Ven el fondo de aluminio a 4,7 mm (fondo hundido 3 mm). <b>B1 OR B2</b> = hay lata · <b>B1 AND B2</b> = largo correcto: una lata de 70,7 mm no alcanza los dos sensores. Prueba “Lata corta” con Rayos X.' },
-    { n: '3 · R7', cam: [110, 210, 150], tg: [180, 0, 30], focus: ['r7'], txt: '<b>R7 (X = 180).</b> Inductivo M30 no apantallado E2B-M30KN20 a 2 mm sobre el estuche: detecta la tapa (hundida 3 mm) a 5,5 mm. Sin tapa no hay doble cierre: solo queda la pestaña del cuerpo, a 31,5 mm del eje.' },
-    { n: '4 · R2', cam: [150, 30, 360], tg: [245, 0, 10], focus: ['r2'], txt: '<b>R2 (X = 240/250).</b> Dos láseres E3AS-HL150 a 45 mm de cada extremo, a Z = 7 mm (la solapa visible tiene la bisagra arriba y el borde libre abajo), inclinados 10°. Medida diferencial S = d₁ + d₂. Borde libre separado &gt; 2,5 mm (2,0 mm en el haz) → NOK.' },
-    { n: '5 · R3', cam: [240, 170, 130], tg: [300, 40, 25], focus: ['r3'], txt: '<b>R3 (X = 300).</b> Fibra coaxial a 10 mm de la cara impresa, inclinada 15°, sobre la zona superior derecha: blanca en el cliente A, azul en el cliente B. Un estuche volcado (base coral) da “desconocido” → rechazo.' },
-    { n: '6 · R5', cam: [300, -330, -170], tg: [365, -33, -30], focus: ['r5'], belt: true, txt: '<b>R5 (X = 360).</b> El EAN-13 va impreso en la base, así que el lector lo lee desde abajo a través de un hueco de transferencia de 15 mm entre las dos cintas. Compara el código con la receta de la orden activa (50 formatos).' },
-    { n: '7 · R8', cam: [360, 260, 150], tg: [430, 40, 20], focus: ['r8'], txt: '<b>R8 (opciones, <span class="pend">P12</span>).</b> F + B: láser superior que mide la altura (lata abombada o estuche aplastado). A: sensor de contraste en la solapa Y+, que comprueba que el lote está impreso (inkjet negro sobre naranja).' },
-    { n: '8 · Rechazo', cam: [560, 480, 320], tg: [730, 80, -40], focus: ['rej'], txt: '<b>Rechazo (X = 700) y confirmación (X = 780).</b> Si el registro tiene algún bit de defecto, el soplador expulsa el estuche al contenedor. La barrera de confirmación verifica que ningún NOK siga adelante. <span class="pend">P15</span>' },
-    { n: 'Vista explosionada', cam: [1080, 700, 330], tg: [1500, 0, 40], focus: null, explode: true, txt: '<b>Vista explosionada.</b> Todos los sensores, referidos a un único estuche (en la línea están en X distintas). Cada pieza se separa a lo largo del eje en el que trabaja su sensor.' }
+    { n: 'Vista general', cam: [300, 1330, 690], tg: [385, 40, -75], wide: true, txt: '<b>Vista general.</b> Los estuches (110 × 65 × 25 mm) avanzan tumbados, uno cada 120 mm, a 0,3 m/s: 150 por minuto. Cada sensor hace una comprobación y el PLC aparta los defectuosos por dos salidas. Pulsa un defecto para seguir un estuche, o toca un sensor para ver qué hace.' },
+    { n: 'Disparo', k: 'trig', cam: [-150, 300, 160], tg: [0, 0, 8], txt: '<b>Disparo (X = 0).</b> Una barrera de luz E3FA-TP11 detecta la llegada de cada estuche. En ese instante el PLC guarda la cuenta del encoder y ya sabe dónde está el estuche en todo momento.' },
+    { n: 'R1+R6 · Lata y largo', k: 'r1', cam: [30, 330, 150], tg: [97, 0, 4], x: true, see: true, txt: '<b>R1 + R6 (X = 60 y 135).</b> Dos inductivos E2B-M18KN16, uno a cada lado de la banda estrecha, ven el fondo de aluminio a 4 mm a través del cartón. Si alguno detecta, hay lata. Si detectan los dos, el largo es correcto: una lata 1/3 más corta no llega a ambos. Van separados más de 120 mm para que no se interfieran.' },
+    { n: 'R2 · Solapas', k: 'r2', cam: [130, 330, 150], tg: [245, 30, 8], txt: '<b>R2 (X = 240 y 250).</b> Un láser E3AS-HL150 a cada lado mide la distancia a la solapa. Se suman las dos medidas, así que da igual que el estuche se desplace un poco. Si el borde se separa más de 2,5 mm, se rechaza.' },
+    { n: 'R3 · Cliente', k: 'r3', cam: [180, 230, 210], tg: [297, -40, 28], txt: '<b>R3 (X = 300).</b> El sensor de color E3S-DCP21 lee un punto de la esquina izquierda: blanco en el cliente A y azul en el B. Si no coincide con la orden, o no es ninguno de los dos (estuche volcado), se rechaza.' },
+    { n: 'R8 · Altura', k: 'r8', cam: [290, 290, 170], tg: [410, 0, 34], txt: '<b>R8 (X = 410).</b> Un láser E3AS-HL150 mide la altura del estuche. Una lata hinchada por contaminación levanta el cartón más de 1 mm: es el defecto más grave para la salud.' },
+    { n: 'R7 · Tapa', k: 'r7', cam: [365, 290, 190], tg: [485, 0, 34], x: true, txt: '<b>R7 (X = 485).</b> Un inductivo M30 E2B-M30LN30, a 2 mm del estuche, detecta la tapa de aluminio a través del cartón. Sin tapa no hay metal cerca y no conmuta. Está a más de 350 mm de los inductivos inferiores.' },
+    { n: 'Rechazo', k: 'rej', cam: [640, 760, 330], tg: [775, 110, -90], txt: '<b>Rechazo (X = 700 y 820).</b> Dos sopladores apartan los estuches defectuosos. <b>Recuperable:</b> solapa, cliente erróneo o volcado. <b>Desecho:</b> sin lata, lata corta, sin tapa o abombada. Una barrera final confirma que no pasa ninguno defectuoso.' },
+    { n: 'R5 · 50 formatos', k: 'r5', cam: [230, -330, -150], tg: [368, -30, -46], m50: true, see: true, txt: '<b>R5 (X = 360), ampliación para 50 formatos.</b> Con muchos diseños el color ya no basta. Un lector V430-F lee el código EAN de la base por el hueco de 15 mm entre las dos cintas y lo compara con la orden activa.' },
+    { n: 'Explosionada', ex: true, cam: [40, 600, 210], tg: [395, 0, 0], txt: '<b>Vista explosionada.</b> Todos los sensores colocados alrededor de un único estuche, en la dirección en la que mira cada uno.' }
   ];
-  var bar = document.getElementById('phaseBar');
-  var phaseBtns = [];
-  PHASES.forEach(function (p, i) {
-    var b = document.createElement('button'); b.className = 'b' + (i === 0 ? ' on' : ''); b.textContent = p.n; b.onclick = function () { setPhase(i); };
-    bar.appendChild(b); phaseBtns.push(b);
-  });
-  var tween = null;
+  var bar = $('phaseBar'), pBtns = [], cur = 0, tween = null, focusX = false;
+  if (bar) PHASES.forEach(function (p, i) { var b = document.createElement('button'); b.className = 'b'; b.textContent = p.n; b.onclick = function () { closeWel(); stopTour(); if (follow) { follow = null; slow = 1; strip(null); mark(null); } hush(); setPhase(i); }; bar.appendChild(b); pBtns.push(b); });
+  function focusOn(k) {
+    focusKey = k; Object.keys(G).forEach(function (q) { if (/cinta|guias|cotas|explode/.test(q)) return; fade(G[q].g, k && q !== k); }); refreshLabels();
+  }
+  function fade(g, on) { g.traverse(function (o) { if (!o.material) return; var ms = Array.isArray(o.material) ? o.material : [o.material]; var nw = ms.map(function (m) { if (on) { if (!m._ghost) { var c = m.clone(); c.transparent = true; c.opacity = Math.min(0.12, m.opacity); c.depthWrite = false; c._solid = m; m._ghost = c; } return m._solid ? m : m._ghost; } return m._solid || m; }); o.material = Array.isArray(o.material) ? nw : nw[0]; if (o.isMesh) { if (o.userData.cs === undefined) o.userData.cs = o.castShadow; o.castShadow = on ? false : o.userData.cs; } }); }
   function setPhase(i) {
-    var p = PHASES[i];
-    phaseBtns.forEach(function (b, j) { b.classList.toggle('on', j === i); });
-    document.getElementById('phaseText').innerHTML = p.txt;
-    tween = { t0: performance.now(), d: 900, fp: camera.position.clone(), ft: controls.target.clone(), tp: V(p.cam[0], p.cam[1], p.cam[2]), tt: V(p.tg[0], p.tg[1], p.tg[2]) };
-    // resaltado
-    SENSOR_KEYS.forEach(function (k) { dim(G[k].g, p.focus && p.focus.indexOf(k) < 0); });
-    beltMat.opacity = p.belt ? 0.25 : 1; beltMat.depthWrite = !p.belt; bedMat.opacity = p.belt ? 0.2 : 1; bedMat.depthWrite = !p.belt; railMat.opacity = p.belt ? 0.15 : 1; railMat.depthWrite = !p.belt;
-    setExplode(!!p.explode);
+    var p = PHASES[i]; cur = i; pBtns.forEach(function (b, j) { b.classList.toggle('on', j === i); }); if ($('phaseText')) $('phaseText').innerHTML = p.txt;
+    if (p.m50 && !mode50) setMode(true);
+    var tt = V(p.tg[0], p.tg[1], p.tg[2]), tp = V(p.cam[0], p.cam[1], p.cam[2]), f = Math.max(1, (p.wide ? 1.75 : 1.3) / camera.aspect); tp.sub(tt).multiplyScalar(f).add(tt);
+    tween = { t0: performance.now(), d: 1000, fp: camera.position.clone(), ft: controls.target.clone(), tp: tp, tt: tt };
+    exploded = !!p.ex; exTo = exploded ? 1 : 0; line.visible = !exploded; gE.visible = exploded; if ($('btnExplode')) $('btnExplode').classList.toggle('on', exploded);
+    seeThru.forEach(function (m) { m.opacity = p.see ? 0.25 : 1; m.depthWrite = !p.see; });
+    if (!!p.x !== focusX) { if (p.x && !xray) { xray = true; focusX = true; applyXray(); } else if (focusX) { focusX = false; xray = false; applyXray(); } }
+    focusOn(p.k || null);
   }
-  function dim(group, on) {
-    group.traverse(function (o) {
-      if (!o.material) return;
-      var ms = Array.isArray(o.material) ? o.material : [o.material];
-      ms.forEach(function (m) {
-        if (m.userData.op0 === undefined) { m.userData.op0 = m.opacity; m.userData.tr0 = m.transparent; }
-        m.transparent = on ? true : m.userData.tr0; m.opacity = on ? Math.min(0.15, m.userData.op0) : m.userData.op0; m.needsUpdate = true;
-      });
-    });
-  }
-  function updateTween() {
-    if (!tween) return;
-    var a = Math.min(1, (performance.now() - tween.t0) / tween.d); var e = a < 0.5 ? 2 * a * a : 1 - Math.pow(-2 * a + 2, 2) / 2;
-    camera.position.lerpVectors(tween.fp, tween.tp, e); controls.target.lerpVectors(tween.ft, tween.tt, e);
-    if (a >= 1) tween = null;
-  }
-  function setExplode(on) {
-    exTarget = on ? 1 : 0;
-    G.explode.on = on; gE.visible = on;
-    document.getElementById('btnExplode').classList.toggle('on', on);
-    refreshLabels();
-  }
+  function updateTween() { if (!tween) return; var a = Math.min(1, (performance.now() - tween.t0) / tween.d), e = a < 0.5 ? 2 * a * a : 1 - Math.pow(-2 * a + 2, 2) / 2; camera.position.lerpVectors(tween.fp, tween.tp, e); controls.target.lerpVectors(tween.ft, tween.tt, e); if (a >= 1) tween = null; }
+  // recorrido guiado: el lector avanza a su ritmo
+  var tourI = -1, TOUR = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  function tour(i) { closeWel(); var rc = host.getBoundingClientRect(); if (rc.top < -40 || rc.top > window.innerHeight * 0.6) host.scrollIntoView({ block: 'center' }); if (follow) endFollow(true); tourI = i; setPhase(TOUR[i]); var b = []; if (i) b.push(['‹', function () { tour(i - 1); }]); b.push(i < TOUR.length - 1 ? ['Siguiente ›', function () { tour(i + 1); }] : ['Terminar', function () { stopTour(); hush(); setMode(false); setPhase(0); }]); say('<span style="opacity:.75">' + (i + 1) + '/' + TOUR.length + '</span> ' + PHASES[TOUR[i]].txt, false, b); }
+  function stopTour() { tourI = -1; }
 
   /* =====================================================================
      INTERFAZ
      ===================================================================== */
-  var btnPlay = document.getElementById('btnPlay');
-  btnPlay.onclick = function () { playing = !playing; btnPlay.textContent = playing ? '⏸ Pausa' : '▶ Reproducir'; btnPlay.classList.toggle('on', playing); };
-  var spd = document.getElementById('spd'), spdTxt = document.getElementById('spdTxt');
   function fmt(n, d) { return n.toFixed(d).replace('.', ','); }
-  function updSpd() { speed = parseFloat(spd.value); spdTxt.textContent = fmt(speed, 2) + ' m/s · ' + Math.round(speed / 0.12 * 60) + ' est/min'; renderCounters(); }
-  spd.oninput = updSpd; updSpd();
-  var tsc = document.getElementById('tsc'), tscTxt = document.getElementById('tscTxt');
-  tsc.oninput = function () { timeScale = parseFloat(tsc.value); tscTxt.textContent = '×' + fmt(timeScale, 2); };
-  var defBtns = Array.prototype.slice.call(document.querySelectorAll('button[data-def]'));
-  function markDefBtn(k) { defBtns.forEach(function (b) { b.classList.toggle('on', b.dataset.def === k); }); }
-  defBtns.forEach(function (b) { b.onclick = function () { pendingDef = b.dataset.def; markDefBtn(pendingDef); if (!playing) btnPlay.onclick(); }; });
-  document.getElementById('rnd').onchange = function (e) { randomDef = e.target.checked; };
-  var ordBtns = Array.prototype.slice.call(document.querySelectorAll('button[data-order]'));
-  ordBtns.forEach(function (b) { b.onclick = function () { order = b.dataset.order; ordBtns.forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
-  var btnX = document.getElementById('btnXray');
-  btnX.onclick = function () { xray = !xray; btnX.classList.toggle('on', xray); applyXray(); };
-  document.getElementById('btnExplode').onclick = function () { setPhase(exTarget > 0.5 ? 0 : PHASES.length - 1); };
-  var btnL = document.getElementById('btnLabels'); btnL.classList.add('on');
-  btnL.onclick = function () { labelsOn = !labelsOn; btnL.classList.toggle('on', labelsOn); refreshLabels(); };
-  document.getElementById('btnFull').onclick = function () { var el = host.parentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen(); };
-
-  // capas
-  var lay = document.getElementById('layers');
-  ['cinta', 'guias', 'trig', 'r1', 'r7', 'r2', 'r3', 'r5', 'r8', 'rej', 'cotas'].forEach(function (k) {
-    var l = document.createElement('label');
-    l.innerHTML = '<input type="checkbox" checked> <i class="sw" style="background:' + hex(COL[k]) + '"></i>' + G[k].title;
-    l.querySelector('input').onchange = function (e) { G[k].on = e.target.checked; G[k].g.visible = e.target.checked; refreshLabels(); };
-    lay.appendChild(l);
-  });
+  function on(id, ev, fn) { var e = $(id); if (e) e[ev] = fn; return e; }
+  function togglePlay() { playing = !playing; var b = $('btnPlay'); if (b) { b.textContent = playing ? '⏸ Pausa' : '▶ Reproducir'; b.classList.toggle('on', playing); } }
+  on('btnPlay', 'onclick', togglePlay);
+  var spd = on('spd', 'oninput', updSpd); function updSpd() { if (spd) speed = parseFloat(spd.value); if ($('spdTxt')) $('spdTxt').textContent = fmt(speed, 2) + ' m/s · ' + Math.round(speed / 0.12 * 60) + ' est/min'; render(); }
+  var tsc = on('tsc', 'oninput', function () { timeScale = parseFloat(tsc.value); if ($('tscTxt')) $('tscTxt').textContent = '×' + fmt(timeScale, 2); });
+  var dB = [].slice.call(document.querySelectorAll('button[data-def]')); function mark(k) { dB.forEach(function (b) { b.classList.toggle('on', b.dataset.def === k); }); }
+  dB.forEach(function (b) { b.onclick = function () { provoke(b.dataset.def); }; });
+  on('rnd', 'onchange', function (e) { randomDef = e.target.checked; });
+  var oB = [].slice.call(document.querySelectorAll('button[data-order]')); oB.forEach(function (b) { b.onclick = function () { order = b.dataset.order; oB.forEach(function (x) { x.classList.toggle('on', x === b); }); items.forEach(function (i) { if (i.x < -40 && !i.def && i.client !== order) { gI.remove(i.g); var g = mkEstuche(order, null); at(g, i.x, 0, 0, gI); i.g = g; i.client = i.order = order; } }); render(); }; });
+  var mB = [].slice.call(document.querySelectorAll('button[data-mode]')); mB.forEach(function (b) { b.onclick = function () { setMode(b.dataset.mode === '50'); }; });
+  function setMode(m) { mode50 = m; mB.forEach(function (b) { b.classList.toggle('on', (b.dataset.mode === '50') === m); }); G.r5.on = m; G.r5.g.visible = m; var c = document.querySelector('#layers input[data-k="r5"]'); if (c) c.checked = m; refreshLabels(); }
+  on('btnXray', 'onclick', function () { xray = !xray; xrayAuto = false; focusX = false; applyXray(); });
+  on('btnExplode', 'onclick', function () { closeWel(); stopTour(); hush(); if (follow) endFollow(true); setPhase(exploded ? 0 : PHASES.length - 1); });
+  var bl = on('btnLabels', 'onclick', function () { labelsOn = !labelsOn; bl.classList.toggle('on', labelsOn); refreshLabels(); }); if (bl) bl.classList.add('on');
+  on('btnTour', 'onclick', function () { tour(0); }); on('btnHome', 'onclick', function () { stopTour(); hush(); if (follow) endFollow(true); setPhase(0); });
+  on('btnFull', 'onclick', function () { var el = host.parentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen(); });
+  var lay = $('layers'); if (lay) ['trig', 'r1', 'r2', 'r3', 'r8', 'r7', 'r5', 'rej', 'guias', 'cinta', 'cotas'].forEach(function (k) { var l = document.createElement('label'); l.innerHTML = '<input type="checkbox" data-k="' + k + '"' + (G[k].on ? ' checked' : '') + '> <i class="sw" style="background:' + hex(COL[k]) + '"></i>' + G[k].title; l.querySelector('input').onchange = function (e) { if (k === 'r5') return setMode(e.target.checked); G[k].on = e.target.checked; G[k].g.visible = e.target.checked; refreshLabels(); }; lay.appendChild(l); });
+  // clic o toque sobre un sensor
+  var dn = null, ray = new THREE.Raycaster(); renderer.domElement.addEventListener('pointerdown', function (e) { dn = [e.clientX, e.clientY]; });
+  function pick(e) { var r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); var h = ray.intersectObjects(['trig', 'r1', 'r2', 'r3', 'r5', 'r7', 'r8', 'rej'].filter(function (k) { return G[k].on; }).map(function (k) { return G[k].g; }), true)[0]; return h ? h.object.userData.key : null; }
+  renderer.domElement.addEventListener('pointerup', function (e) { if (!dn || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 5 || exploded || follow) return; var k = pick(e); if (k) { var i = PHASES.findIndex(function (p) { return p.k === k; }); if (i > 0) { closeWel(); stopTour(); setPhase(i); say(PHASES[i].txt, false, [['Ver todo', function () { hush(); setPhase(0); }]]); } } });
+  if (!small) renderer.domElement.addEventListener('pointermove', function (e) { if (e.buttons || exploded || follow) return; renderer.domElement.style.cursor = pick(e) ? 'pointer' : 'grab'; });
+  renderer.domElement.tabIndex = 0; renderer.domElement.setAttribute('aria-label', 'Modelo 3D de la estación'); renderer.domElement.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); togglePlay(); } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var n = (cur + (e.key === 'ArrowRight' ? 1 : PHASES.length - 1)) % PHASES.length; hush(); setPhase(n); } });
+  // bienvenida
+  var wel = null; function closeWel() { if (wel) { wel.remove(); wel = null; } }
+  if (host.dataset.welcome !== 'no') { wel = div('v3-wel'); wel.innerHTML = '<div><h2>Cómo usar el simulador</h2><p>Provoca un defecto y la cámara sigue ese estuche hasta que un sensor lo detecta y se aparta. También puedes tocar cualquier sensor para ver qué hace.</p><div class="r"><button class="p">Recorrido guiado</button><button>Provocar un defecto</button><button>Explorar</button></div></div>'; var wb = wel.querySelectorAll('button'); wb[0].onclick = function () { tour(0); }; wb[1].onclick = function () { provoke('sin_tapa'); }; wb[2].onclick = closeWel; }
 
   /* ---------- tamaño y bucle ---------- */
-  function resize() {
-    var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h); labelR.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
-  }
+  function resize() { var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h); labelR.setSize(w, h); var a0 = camera.aspect; camera.aspect = w / h; camera.updateProjectionMatrix(); if (Math.abs(a0 - camera.aspect) > 0.15 && !follow) setPhase(cur); }
+  for (var px = SPAWN; px < XEND; px += PITCH) { var it0 = spawn(px, true); ST.forEach(function (s) { if (it0.x >= s.x) it0.st[s.k] = 'ok'; }); }
+  setMode(false); updSpd(); if (tsc) tsc.oninput(); applyXray();
+  camera.position.copy(V(300, 1330, 690)); controls.target.copy(V(385, 40, -75)); resize(); setPhase(0);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(host); else window.addEventListener('resize', resize);
-  document.addEventListener('fullscreenchange', function () { host.style.height = document.fullscreenElement ? 'calc(100vh - 140px)' : ''; setTimeout(resize, 50); });
-  resize(); refreshLabels();
-
-  var clock = new THREE.Clock();
-  (function tick() {
-    var dt = Math.min(clock.getDelta(), 0.05);
-    if (playing) step(dt);
-    updateLeds(); updatePuff(); updateTween(); updateExplode(dt);
-    controls.update();
-    renderer.render(scene, camera); labelR.render(scene, camera);
-    requestAnimationFrame(tick);
-  })();
-  window.G4_3D = { scene: scene, camera: camera, controls: controls, setPhase: setPhase, items: items };
+  document.addEventListener('fullscreenchange', function () { host.style.height = document.fullscreenElement ? 'calc(100vh - 110px)' : ''; setTimeout(resize, 60); });
+  var clock = new THREE.Clock(), slowN = 0, frames = 0, low = false;
+  function tick() {
+    requestAnimationFrame(tick); var raw = clock.getDelta(), dt = Math.min(raw, 0.06);
+    // equipo lento: se bajan resolución y sombras
+    if (!low && ++frames > 20 && raw < 1) { slowN = raw > 0.055 ? slowN + 1 : Math.max(0, slowN - 1); if (slowN > 25) { low = true; renderer.setPixelRatio(1); renderer.shadowMap.enabled = false; scene.traverse(function (o) { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.needsUpdate = true; }); }); resize(); } }
+    if (playing) step(dt); updateLeds(); updateFx(); updateTween(); updateFollow(dt); updateExplode(dt); controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+  }
+  tick();
+  window.G4_3D = { step: step, provoke: provoke, setPhase: setPhase, tour: tour, items: items, cnt: cnt, info: function () { return renderer.info.render; } };
 })();
-
 </script>
 </body>
 </html>
